@@ -7,7 +7,7 @@ import { PendingButton } from "./pending-button"
 import { Spinner } from "./spinner"
 import { ServiceUnavailable } from "./service-unavailable"
 import { SignInLanding } from "./sign-in-landing"
-import { trustedRefusalUri, useSmartAuth, type AuthorizationRefusal, type SmartAuthLike, type UseSmartAuthOptions } from "../hooks/use-smart-auth"
+import { trustedRefusalUri, useSmartAuth, type AuthorizationRefusal, type SmartAppState, type SmartAuthLike, type UseSmartAuthOptions } from "../hooks/use-smart-auth"
 import { useUiText, type TFn } from "../lib/ui-text"
 import { classifyAuthError } from "../lib/auth-error-info"
 import { configuredAccountUrl } from "../lib/smart-app-config"
@@ -55,6 +55,11 @@ export interface SmartAppShellProps {
   /** Offer a "Switch Patient" button in the header when authenticated. Triggers a new authorize flow (no re-login needed thanks to IdP session). Only shown when the session can actually pick a patient — a practitioner (`fhirUser` is a Practitioner) holding the `launch/patient` scope (standalone launch). Patient logins and EHR launches never see it. Default: false */
   switchPatient?: boolean
   /**
+   * Give the signed-in app the whole window: children render without the header and the padded
+   * column, for a view that brings its own frame. Signing in, errors and an ended session keep both.
+   */
+  fullBleed?: boolean
+  /**
    * The app's translate function, used where it has a translation for one of this
    * package's keys and forwarded to the header. Omit it and the strings come from
    * this package's own catalogue in the active language, or English.
@@ -77,6 +82,7 @@ export function SmartAppShell({
   renderUnauthenticated,
   renderSessionExpired,
   switchPatient = false,
+  fullBleed = false,
   accountUrl = configuredAccountUrl(),
   t: appT,
 }: SmartAppShellProps) {
@@ -88,8 +94,14 @@ export function SmartAppShell({
   const login = () => { void handleLogin() }
   const signInAgain = resumable ? handleReauthenticate : login
   const keepApp = state === "session-expired" && resumable && !renderSessionExpired
+  const sessionExpiredDialog = <SessionExpiredDialog open={keepApp} error={error} onSignIn={handleReauthenticate} onSignOut={handleLogout} t={t} />
 
-  const content = (
+  const content = fullBleed && showsApp(state, keepApp) ? (
+    <PatientContext.Provider value={patientId}>
+      {children}
+      {sessionExpiredDialog}
+    </PatientContext.Provider>
+  ) : (
     <PatientContext.Provider value={patientId}>
     {/* min-h-dvh: 100vh ignores retracting browser UI. data-slot is what scenes.css keys on. */}
     <div data-slot="app-shell" className="flex flex-col h-full min-h-dvh bg-background">
@@ -143,12 +155,17 @@ export function SmartAppShell({
           children
         )}
       </main>
-      <SessionExpiredDialog open={keepApp} error={error} onSignIn={handleReauthenticate} onSignOut={handleLogout} t={t} />
+      {sessionExpiredDialog}
     </div>
     </PatientContext.Provider>
   )
 
   return wrapper ? wrapper(content) : content
+}
+
+/** True while the app itself is on screen: signed in, or kept under the prompt to sign in again. */
+function showsApp(state: SmartAppState, keepApp: boolean): boolean {
+  return state === "authenticated" || keepApp
 }
 
 /** Over the app rather than in its place, so a sign-in in the popup resumes where the user was. */
