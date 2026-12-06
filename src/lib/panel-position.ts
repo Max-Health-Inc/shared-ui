@@ -57,11 +57,3 @@ export function writePanelState(storage: Pick<Storage, "setItem"> | null, key: s
     return false
   }
 }
-
-export function browserStorage(): Storage | null {
-  try {
-    return typeof localStorage === "undefined" ? null : localStorage
-  } catch {
-    return null
-  }
-}

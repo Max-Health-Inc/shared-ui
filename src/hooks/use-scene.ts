@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { readBrowserStorage } from "../lib/browser-storage";
 
 export type Scene = "room-edges" | "perspective-grid" | "none";
 
@@ -15,12 +16,8 @@ export function isScene(value: string): value is Scene {
 }
 
 export function readStoredScene(storageKey: string, fallback: Scene): Scene {
-  try {
-    const stored = localStorage.getItem(storageKey);
-    return stored !== null && isScene(stored) ? stored : fallback;
-  } catch {
-    return fallback;
-  }
+  const stored = readBrowserStorage(storageKey);
+  return stored !== null && isScene(stored) ? stored : fallback;
 }
 
 function applyScene(scene: Scene) {

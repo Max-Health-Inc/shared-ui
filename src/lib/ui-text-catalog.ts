@@ -192,6 +192,10 @@ export const UI_TEXT: Record<string, readonly string[]> = {
   "Passcode Required": ["Zugangscode erforderlich", "Code d'accès requis", "Código de acceso obligatorio", "Codice di accesso richiesto"],
   "Enter passcode": ["Zugangscode eingeben", "Saisir le code d'accès", "Introducir el código de acceso", "Inserisci il codice di accesso"],
   Unlock: ["Entsperren", "Déverrouiller", "Desbloquear", "Sblocca"],
+  "This Link Has Expired": ["Dieser Link ist abgelaufen", "Ce lien a expiré", "Este enlace ha caducado", "Questo link è scaduto"],
+  "What can you do?": ["Was können Sie tun?", "Que pouvez-vous faire ?", "¿Qué puede hacer?", "Cosa puoi fare?"],
+  "Ask the sender for a new link": ["Bitten Sie den Absender um einen neuen Link", "Demandez un nouveau lien à l'expéditeur", "Solicite un nuevo enlace al remitente", "Chiedi al mittente un nuovo link"],
+  "Check your messages for an updated link": ["Prüfen Sie Ihre Nachrichten auf einen aktualisierten Link", "Vérifiez vos messages pour un lien mis à jour", "Revise sus mensajes para encontrar un enlace actualizado", "Controlla i tuoi messaggi per un link aggiornato"],
 
   // ── Settings & billing ───────────────────────────────────────────────────
   "All settings": ["Alle Einstellungen", "Tous les paramètres", "Todos los ajustes", "Tutte le impostazioni"],

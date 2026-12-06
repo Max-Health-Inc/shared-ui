@@ -14,6 +14,7 @@ import {
   type Theme,
   type ThemeScriptOptions,
 } from "../lib/theme"
+import { readBrowserStorage } from "../lib/browser-storage"
 
 const THEME_IDS: readonly Theme[] = THEMES.map((entry) => entry.id)
 
@@ -22,12 +23,7 @@ const memoryChoice = new Map<string, Theme>()
 const choiceListeners = new Set<() => void>()
 
 function readStoredChoice(storageKey: string): Theme | null {
-  let stored: string | null
-  try {
-    stored = localStorage.getItem(storageKey)
-  } catch {
-    stored = null
-  }
+  const stored = readBrowserStorage(storageKey)
   return THEME_IDS.find((id) => id === stored) ?? memoryChoice.get(storageKey) ?? null
 }
 
