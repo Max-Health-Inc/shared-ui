@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
 import { ChevronDown, ChevronUp, GripVertical } from "lucide-react"
-import { browserStorage, clampToBounds, nudge, readPanelState, writePanelState, type PanelPosition, type PanelState } from "../lib/panel-position"
+import { clampToBounds, nudge, readPanelState, writePanelState, type PanelPosition, type PanelState } from "../lib/panel-position"
+import { browserStorage } from "../lib/browser-storage"
 import { useUiText, type TFn } from "../lib/ui-text"
 import { cn } from "../lib/utils"
 
