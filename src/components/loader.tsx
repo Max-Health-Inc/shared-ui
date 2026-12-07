@@ -1,29 +1,6 @@
 import * as React from "react"
 import { cn } from "../lib/utils"
-
-interface LoaderProps extends React.ComponentProps<"div"> {
-  size?: "sm" | "md" | "lg"
-}
-
-const sizeClasses = {
-  sm: "size-4 border",
-  md: "size-6 border-2",
-  lg: "size-8 border-2",
-}
-
-function Loader({ size = "md", className, ...props }: LoaderProps) {
-  return (
-    <div
-      data-slot="loader"
-      className={cn(
-        "border-foreground/30 border-t-foreground rounded-full animate-spin",
-        sizeClasses[size],
-        className
-      )}
-      {...props}
-    />
-  )
-}
+import { Spinner } from "./spinner"
 
 interface LoaderOverlayProps extends React.ComponentProps<"div"> {
   loading?: boolean
@@ -54,7 +31,7 @@ function LoaderOverlay({
             blurClasses[blur]
           )}
         >
-          <Loader size={size} />
+          <Spinner size={size} />
         </div>
       )}
       {children}
@@ -78,9 +55,9 @@ function PageLoader({ size = "lg", label = "Loading", className, ...props }: Pag
       className={cn("flex w-full min-h-48 flex-1 items-center justify-center", className)}
       {...props}
     >
-      <Loader size={size} />
+      <Spinner size={size} />
     </div>
   )
 }
 
-export { Loader, LoaderOverlay, PageLoader }
+export { LoaderOverlay, PageLoader }
