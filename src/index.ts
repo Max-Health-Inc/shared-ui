@@ -56,7 +56,7 @@ export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from "./compon
 export { ConfirmProvider, useConfirm } from "./components/confirm-dialog"
 export { Form, FormField, FormError, FormActions } from "./components/form"
 export { useFormFieldControl } from "./components/form-field-context"
-export { Loader, LoaderOverlay, PageLoader } from "./components/loader"
+export { LoaderOverlay, PageLoader } from "./components/loader"
 export { NativeSelect, type NativeSelectProps } from "./components/native-select"
 
 // Utilities

@@ -119,16 +119,21 @@ describe("ThemeProvider", () => {
     await render(createElement(ThemeProvider, { defaultTheme: "light", disableTransitionOnChange: true, nonce: "abc" }, createElement(Probe)))
     expect(document.head.querySelector("style")).toBeNull()
 
-    await act(async () => {
-      setTheme?.("dark")
-    })
+    const pending: (() => void)[] = []
+    const realSetTimeout = window.setTimeout
+    window.setTimeout = (callback: () => void) => pending.push(callback)
+    try {
+      await act(async () => {
+        setTheme?.("dark")
+      })
+    } finally {
+      window.setTimeout = realSetTimeout
+    }
     const style = document.head.querySelector("style")
     expect(style?.textContent).toContain("transition:none")
     expect(style?.nonce).toBe("abc")
 
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 10))
-    })
+    for (const callback of pending) callback()
     expect(document.head.querySelector("style")).toBeNull()
   })
 

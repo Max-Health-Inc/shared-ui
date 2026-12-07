@@ -20,6 +20,8 @@ interface ParsedDate {
 
 const FALLBACK_LOCALE = "en-US"
 const CALENDAR_DATE = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/
+/** SQLite's `datetime()` text ("2026-11-10 12:00:00"), stored in UTC without a zone. */
+const STORED_TIMESTAMP = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/
 
 export function displayLocale(): string {
   return getUiLanguage() ?? FALLBACK_LOCALE
@@ -46,8 +48,9 @@ function parse(value: DateInput): ParsedDate | null {
     return { date, precision: day !== undefined ? "day" : month !== undefined ? "month" : "year" }
   }
 
-  if (!/^\d{4}-\d{2}-\d{2}T/.test(trimmed)) return null
-  const date = validDate(new Date(trimmed))
+  const instant = STORED_TIMESTAMP.test(trimmed) ? `${trimmed.replace(" ", "T")}Z` : trimmed
+  if (!/^\d{4}-\d{2}-\d{2}T/.test(instant)) return null
+  const date = validDate(new Date(instant))
   return date && { date, precision: "instant" }
 }
 

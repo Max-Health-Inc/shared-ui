@@ -89,6 +89,11 @@ describe("formatRelativeTime", () => {
     expect(formatRelativeTime(new Date(now), now)).toBe("now")
   })
 
+  it("reads a stored database timestamp without a zone as UTC", () => {
+    expect(formatRelativeTime("2026-09-24 09:00:00", now)).toBe("3 hours ago")
+    expect(formatDateTime("2026-09-24 08:55", { timeZone: "UTC" })).toBe("Sep 24, 2026, 8:55 AM UTC")
+  })
+
   it("speaks the UI language", () => {
     setUiLanguage("de")
     expect(formatRelativeTime(new Date(now - 3 * 24 * 3600 * 1000), now)).toBe("vor 3 Tagen")
