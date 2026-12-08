@@ -2,7 +2,7 @@ import { useRef, type ComponentType, type ReactNode } from "react"
 import { CircleUser, LayoutGrid, LogOut, UserRoundSearch, type LucideIcon } from "lucide-react"
 import { Button } from "./button"
 import { HeaderLabel } from "./header-label"
-import { HeaderCompactContext, useHeaderOverflow } from "../lib/header-compact"
+import { HEADER_TRUNCATE_ATTR, HeaderCompactContext, useHeaderOverflow } from "../lib/header-compact"
 import { PwaInstallButton } from "./pwa-install-button"
 import { TestEnvironmentBanner } from "./test-environment-banner"
 import { appBaseUrl } from "../lib/smart-app-config"
@@ -78,7 +78,7 @@ export function AppHeader({
   ) : (
     <Icon className="size-5 text-maxhealth shrink-0" />
   )
-  const heading = <h1 className="font-semibold truncate min-w-0 text-sm sm:text-base">{title}</h1>
+  const heading = <h1 {...{ [HEADER_TRUNCATE_ATTR]: "" }} className="font-semibold truncate min-w-0 text-sm sm:text-base">{title}</h1>
 
   return (
     <HeaderCompactContext.Provider value={compact}>
@@ -89,8 +89,8 @@ export function AppHeader({
       )}
     >
       <TestEnvironmentBanner stage={stage} maxWidth={maxWidth} t={appT} />
-      <div ref={rowRef} className={cn(maxWidth, "mx-auto px-3 sm:px-4 py-2 sm:py-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1")}>
-        <div className="flex shrink-0 items-center gap-2">
+      <div ref={rowRef} className={cn(maxWidth, "mx-auto px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between gap-2")}>
+        <div className="flex min-w-0 items-center gap-2">
           {home ? (
             <a
               href={home}
