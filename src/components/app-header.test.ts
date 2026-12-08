@@ -23,6 +23,14 @@ describe("AppHeader account", () => {
   })
 })
 
+describe("AppHeader row", () => {
+  it("stays one row on a narrow screen: the title truncates and counts its clipped width, nothing wraps", () => {
+    const html = render({ title: "A rather long application title", authenticated: true, onSignOut: () => {} })
+    expect(html).not.toContain("flex-wrap")
+    expect(html).toMatch(/<h1 data-header-truncate="" class="[^"]*truncate/)
+  })
+})
+
 describe("HeaderLabel", () => {
   it("is shown from small screens up and always readable by assistive technology", () => {
     expect(renderToStaticMarkup(createElement(HeaderLabel, null, "Admin"))).toContain('class="sr-only sm:not-sr-only whitespace-nowrap"')
