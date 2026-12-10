@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test"
-import { silentSignIn } from "./silent-sign-in"
+import { probeSession, silentSignIn } from "./silent-sign-in"
 
 const store = new Map<string, string>()
 const original = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage")
@@ -40,5 +40,27 @@ describe("silentSignIn", () => {
   it("never attempts without session storage", () => {
     Reflect.deleteProperty(globalThis, "sessionStorage")
     expect(silentSignIn("k").claim()).toBe(false)
+  })
+})
+
+describe("probeSession", () => {
+  const answering = (body: unknown, status = 200): typeof fetch =>
+    (async () => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } })) as unknown as typeof fetch
+
+  it("reads only an explicit inactive as no session", async () => {
+    expect(await probeSession("https://idp.example/session", answering({ active: false }))()).toBe(false)
+    expect(await probeSession("https://idp.example/session", answering({ active: true }))()).toBe(true)
+    expect(await probeSession("https://idp.example/session", answering({}))()).toBe(true)
+    expect(await probeSession("https://idp.example/session", answering({ active: false }, 500))()).toBe(true)
+  })
+
+  it("sends the browser's credentials, which carry the provider's session cookie", async () => {
+    let sent: RequestInit | undefined
+    const fetchFn = (async (_url: unknown, init?: RequestInit) => {
+      sent = init
+      return new Response(JSON.stringify({ active: true }))
+    }) as unknown as typeof fetch
+    await probeSession("https://idp.example/session", fetchFn)()
+    expect(sent?.credentials).toBe("include")
   })
 })

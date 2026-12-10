@@ -9,6 +9,22 @@ export interface SilentSignIn {
   rearm: () => void
 }
 
+/** Whether the identity provider holds a session worth a silent sign-in; rejects when it cannot say. */
+export type SessionProbe = () => Promise<boolean>
+
+/**
+ * Asks `url` with the browser's credentials and reads `{ active }`. Only an explicit `false` says
+ * there is no session: anything else, an error included, leaves the silent attempt to find out.
+ */
+export function probeSession(url: string, fetchFn: typeof fetch = fetch): SessionProbe {
+  return async () => {
+    const res = await fetchFn(url, { credentials: "include", headers: { Accept: "application/json" } })
+    if (!res.ok) return true
+    const body: unknown = await res.json()
+    return !(typeof body === "object" && body !== null && "active" in body && body.active === false)
+  }
+}
+
 /** Without session storage every attempt counts as made, so nothing can loop. */
 export function silentSignIn(key: string): SilentSignIn {
   const attempted = (): boolean => {

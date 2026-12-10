@@ -2,7 +2,8 @@ import { decodeJwt, type JWTPayload } from "jose"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { onAuthError } from "../lib/auth-error"
 import { isPractitionerReference } from "../lib/fhir-helpers"
-import { silentSignIn as createSilentSignIn } from "../lib/silent-sign-in"
+import { silentSignIn as createSilentSignIn, type SessionProbe } from "../lib/silent-sign-in"
+import { configuredSessionProbe } from "../lib/smart-app-config"
 import { usePendingAction } from "./use-pending-action"
 import { useSessionRecheck } from "./use-session-recheck"
 
@@ -136,6 +137,11 @@ export interface UseSmartAuthOptions {
    * same realm. If the IdP needs the user, the app shows its sign-in as usual. Default: false
    */
   silentSignIn?: boolean
+  /**
+   * Asked before a silent sign-in leaves the page; `false` keeps the app on its sign-in instead of a
+   * round trip the provider can only refuse. Defaults to the one `VITE_SESSION_PROBE_URL` configured.
+   */
+  sessionProbe?: SessionProbe
 }
 
 export function useSmartAuth({
@@ -146,6 +152,7 @@ export function useSmartAuth({
   skip = false,
   resolveUserName,
   silentSignIn = false,
+  sessionProbe = configuredSessionProbe(),
 }: UseSmartAuthOptions) {
   const [state, setState] = useState<SmartAppState>(() => {
     if (skip) return "unauthenticated"
@@ -181,10 +188,24 @@ export function useSmartAuth({
     const params = new URLSearchParams(window.location.search)
 
     const trySilentSignIn = (): boolean => {
-      if (!silentSignIn || !silentAttempt.claim()) return false
-      sessionStorage.setItem(DEEPLINK_KEY, deepLinkOf(window.location))
-      const start = startAuthRef.current ?? ((options?: AuthorizeOptions) => smartAuth.authorize(options))
-      void start({ prompt: "none" }).catch(() => { setState("unauthenticated") })
+      if (!silentSignIn || silentAttempt.attempted()) return false
+      const leave = (): void => {
+        if (!silentAttempt.claim()) {
+          setState("unauthenticated")
+          return
+        }
+        sessionStorage.setItem(DEEPLINK_KEY, deepLinkOf(window.location))
+        const start = startAuthRef.current ?? ((options?: AuthorizeOptions) => smartAuth.authorize(options))
+        void start({ prompt: "none" }).catch(() => { setState("unauthenticated") })
+      }
+      if (!sessionProbe) {
+        leave()
+        return true
+      }
+      void sessionProbe().then(
+        (active) => { if (active) leave(); else setState("unauthenticated") },
+        () => { leave() },
+      )
       return true
     }
 
@@ -283,7 +304,7 @@ export function useSmartAuth({
     } else if (!trySilentSignIn()) {
       void Promise.resolve().then(() => { setState("unauthenticated") })
     }
-  }, [ehrLaunch, onAuthenticated, silentSignIn, skip, smartAuth])
+  }, [ehrLaunch, onAuthenticated, sessionProbe, silentSignIn, skip, smartAuth])
 
   const handleLogin = useCallback((): Promise<void> => {
     if (isBrowser()) sessionStorage.setItem(DEEPLINK_KEY, deepLinkOf(window.location))

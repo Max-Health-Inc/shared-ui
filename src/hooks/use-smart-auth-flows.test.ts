@@ -123,6 +123,23 @@ describe("silent sign-in", () => {
     expect(auth.authorizeCalls).toEqual([{ prompt: "none" }])
   })
 
+  it("asks the session probe first and stays put when there is no session to reuse", async () => {
+    await render({ smartAuth: fakeSmartAuth(auth), silentSignIn: true, sessionProbe: async () => false })
+    expect(auth.authorizeCalls).toHaveLength(0)
+    expect(latest?.state).toBe("unauthenticated")
+    expect(win.sessionStorage.getItem("__smart_silent_attempted__")).toBeNull()
+  })
+
+  it("signs in silently when the probe finds a session", async () => {
+    await render({ smartAuth: fakeSmartAuth(auth), silentSignIn: true, sessionProbe: async () => true })
+    expect(auth.authorizeCalls).toEqual([{ prompt: "none" }])
+  })
+
+  it("still tries when the probe cannot answer", async () => {
+    await render({ smartAuth: fakeSmartAuth(auth), silentSignIn: true, sessionProbe: () => Promise.reject(new Error("offline")) })
+    expect(auth.authorizeCalls).toEqual([{ prompt: "none" }])
+  })
+
   it("leaves apps that did not opt in on their sign-in page", async () => {
     await render({ smartAuth: fakeSmartAuth(auth) })
     expect(auth.authorizeCalls).toHaveLength(0)
