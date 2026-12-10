@@ -137,6 +137,7 @@ type SmartAuthConstructor<T> = new (opts: {
   fhirBaseUrl: string
   scopes: string
   storagePrefix: string
+  resources?: readonly string[]
 }) => T
 
 interface CreateSmartAuthOptions<T> {
@@ -145,6 +146,8 @@ interface CreateSmartAuthOptions<T> {
   storagePrefix: string
   /** The SMART client's own cached discovery, e.g. smart-auth's `smartConfigurationFor`, so branding asks no second time. */
   smartConfiguration?: SmartConfigurationReader
+  /** Further RFC 8707 resources to name at sign-in, each served later from the refresh token. */
+  resources?: readonly string[]
 }
 
 /** FHIR base URL from app config, for callers that need it without a SmartAuth instance. */
@@ -160,7 +163,7 @@ export function buildAppStoreUrl(cfg: Pick<SmartAppConfig, "proxyBase">): string
 }
 
 /** `const { smartAuth, fhirBaseUrl } = createSmartAuth({ config, SmartAuth, storagePrefix: "my_app_" })` */
-export function createSmartAuth<T>({ config, SmartAuth, storagePrefix, smartConfiguration }: CreateSmartAuthOptions<T>): {
+export function createSmartAuth<T>({ config, SmartAuth, storagePrefix, smartConfiguration, resources }: CreateSmartAuthOptions<T>): {
   smartAuth: T
   fhirBaseUrl: string
 } {
@@ -173,6 +176,7 @@ export function createSmartAuth<T>({ config, SmartAuth, storagePrefix, smartConf
     fhirBaseUrl,
     scopes: config.scopes,
     storagePrefix,
+    ...(resources?.length ? { resources } : {}),
   })
   return { smartAuth, fhirBaseUrl }
 }
