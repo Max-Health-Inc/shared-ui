@@ -126,6 +126,7 @@ export {
   type SearchOutcome,
 } from "./hooks/use-debounced-search"
 export { silentSignIn, probeSession, type SilentSignIn, type SessionProbe } from "./lib/silent-sign-in"
+export { createBffSessionAuth, type BffSessionAuth, type BffSessionAuthOptions, type BffSessionPaths, type BffSessionToken } from "./lib/bff-session-auth"
 export { ModalStackProvider, useModalLayer, useLayerZIndex, LayerContext, type ModalStackProviderProps } from "./hooks/use-modal-stack"
 export {
   useSmartAuth,
