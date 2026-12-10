@@ -75,10 +75,22 @@ let cachedBrand: BrandInfo | null = null
 let fetchPromise: Promise<BrandInfo> | null = null
 let fhirBaseUrl: string | null = null
 
+/** Reads a FHIR server's SMART configuration, so branding shares the app's own discovery instead of asking again. */
+export type SmartConfigurationReader = (fhirBaseUrl: string) => Promise<unknown>
+
+let readConfiguration: SmartConfigurationReader | null = null
+
 /** Point branding at the FHIR server the app launches against, whose SMART configuration names the brand bundle. */
-export function setBrandingSource(url: string | null): void {
+export function setBrandingSource(url: string | null, reader: SmartConfigurationReader | null = null): void {
   fhirBaseUrl = url ? url.replace(/\/+$/, '') : null
+  readConfiguration = reader
   cachedBrand = null
+}
+
+async function smartConfiguration(base: string, fetchFn: typeof fetch): Promise<unknown> {
+  if (readConfiguration) return readConfiguration(base)
+  const res = await fetchFn(`${base}/.well-known/smart-configuration`, { headers: { Accept: 'application/json' } })
+  return res.ok ? res.json() : null
 }
 
 function brandBundleUrlFrom(config: unknown): string | null {
@@ -90,11 +102,8 @@ function brandBundleUrlFrom(config: unknown): string | null {
 export async function resolveBrandBundleUrl(fetchFn: typeof fetch = fetch): Promise<string> {
   if (!fhirBaseUrl) return '/branding.json'
   try {
-    const res = await fetchFn(`${fhirBaseUrl}/.well-known/smart-configuration`, { headers: { Accept: 'application/json' } })
-    if (res.ok) {
-      const advertised = brandBundleUrlFrom(await res.json())
-      if (advertised) return advertised
-    }
+    const advertised = brandBundleUrlFrom(await smartConfiguration(fhirBaseUrl, fetchFn))
+    if (advertised) return advertised
   } catch {
     // fall through to the server's conventional location
   }

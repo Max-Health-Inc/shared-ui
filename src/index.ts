@@ -63,7 +63,7 @@ export { NativeSelect, type NativeSelectProps } from "./components/native-select
 export { cn } from "./lib/utils"
 export { streamDownload, pumpToPort, prefersBlobDownload, type StreamDownloadOptions, type StreamDownloadMode, type DownloadPort } from "./lib/stream-download"
 export { createTabHold, type TabHold, type TabHeld, type TabHoldOptions, type TabHoldWrite } from "./lib/tab-hold"
-export { createSmartAppConfig, createSmartAuth, buildFhirBaseUrl, buildAppStoreUrl, appBaseUrl, setAppBasePath, configuredAccountUrl, setAccountUrl, configuredDeploymentStage, setDeploymentStage, isTestStage, type SmartAppConfig, type SmartAppEnv } from "./lib/smart-app-config"
+export { createSmartAppConfig, createSmartAuth, buildFhirBaseUrl, buildAppStoreUrl, appBaseUrl, setAppBasePath, configuredAccountUrl, setAccountUrl, configuredDeploymentStage, setDeploymentStage, configuredSessionProbe, setSessionProbeUrl, isTestStage, type SmartAppConfig, type SmartAppEnv } from "./lib/smart-app-config"
 export { CHART_COLORS } from "./lib/chart-colors"
 export { mountApp, type MountAppOptions } from "./lib/mount-app"
 
@@ -115,7 +115,7 @@ export { errorStatus, serviceErrorVariant } from "./lib/service-error"
 export { browserConnectivity, connectivityOf, type Connectivity } from "./lib/connectivity"
 
 // Hooks
-export { useBranding, setBrandingSource, resolveBrandBundleUrl, parseBrandBundle, type BrandInfo } from "./hooks/use-branding"
+export { useBranding, setBrandingSource, resolveBrandBundleUrl, parseBrandBundle, type BrandInfo, type SmartConfigurationReader } from "./hooks/use-branding"
 export { useCopyToClipboard, type CopyToClipboard } from "./hooks/use-copy-to-clipboard"
 export {
   useDebouncedSearch,
@@ -125,7 +125,7 @@ export {
   type SearchFn,
   type SearchOutcome,
 } from "./hooks/use-debounced-search"
-export { silentSignIn, type SilentSignIn } from "./lib/silent-sign-in"
+export { silentSignIn, probeSession, type SilentSignIn, type SessionProbe } from "./lib/silent-sign-in"
 export { ModalStackProvider, useModalLayer, useLayerZIndex, LayerContext, type ModalStackProviderProps } from "./hooks/use-modal-stack"
 export {
   useSmartAuth,

@@ -233,4 +233,15 @@ describe("resolveBrandBundleUrl", () => {
     const failing: typeof fetch = async () => { throw new TypeError("network") }
     expect(await resolveBrandBundleUrl(failing)).toBe("https://api.example.org/branding.json")
   })
+
+  it("reads the brand bundle from the configuration the app already discovered", async () => {
+    let asked = 0
+    setBrandingSource(FHIR, async (base) => {
+      asked += base === FHIR ? 1 : 0
+      return { user_access_brand_bundle: "https://brands.example.org/shared.json" }
+    })
+    const fetchFn = (() => { throw new Error("branding fetched the configuration itself") }) as unknown as typeof fetch
+    expect(await resolveBrandBundleUrl(fetchFn)).toBe("https://brands.example.org/shared.json")
+    expect(asked).toBe(1)
+  })
 })
