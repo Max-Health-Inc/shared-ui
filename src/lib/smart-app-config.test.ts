@@ -209,6 +209,19 @@ describe("createSmartAuth", () => {
     expect(capturedOpts?.scopes).toBe("openid fhirUser")
   })
 
+  it("names further resources only when given", () => {
+    const captured: Record<string, unknown>[] = []
+    class MockSmartAuth {
+      constructor(opts: Record<string, unknown>) {
+        captured.push(opts)
+      }
+    }
+    createSmartAuth({ config: makeConfig(), SmartAuth: MockSmartAuth, storagePrefix: "a_", resources: ["https://app.example.com/api/billing"] })
+    createSmartAuth({ config: makeConfig(), SmartAuth: MockSmartAuth, storagePrefix: "b_" })
+    expect(captured[0]?.resources).toEqual(["https://app.example.com/api/billing"])
+    expect(captured[1]).not.toHaveProperty("resources")
+  })
+
   it("does not crash in non-browser environments", () => {
     class MockSmartAuth {
       constructor(_opts: Record<string, string>) { /* noop */ }
