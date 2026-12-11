@@ -27,7 +27,12 @@ describe("AppHeader row", () => {
   it("stays one row on a narrow screen: the title truncates and counts its clipped width, nothing wraps", () => {
     const html = render({ title: "A rather long application title", authenticated: true, onSignOut: () => {} })
     expect(html).not.toContain("flex-wrap")
-    expect(html).toMatch(/<h1 data-header-truncate="" class="[^"]*truncate/)
+    expect(html).toMatch(/<p data-header-truncate="" class="[^"]*truncate/)
+  })
+
+  it("names the app without a heading, so the page's own h1 is the only one", () => {
+    const html = render({ title: "Consent Manager", authenticated: false, onSignOut: () => {} })
+    expect(html).not.toMatch(/<h[1-6][ >]/)
   })
 })
 

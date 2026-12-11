@@ -24,3 +24,10 @@ describe("SignInLanding background", () => {
     expect(html).not.toContain("z-10")
   })
 })
+
+describe("SignInLanding heading", () => {
+  it("is the page's h1, since the app header names the app without a heading", () => {
+    const html = renderToStaticMarkup(createElement(SignInLanding, { title: "Viewer", description: "Look at scans", icon: Icon }))
+    expect(html).toMatch(/<h1[^>]*>Viewer<\/h1>/)
+  })
+})

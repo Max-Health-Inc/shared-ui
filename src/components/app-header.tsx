@@ -78,7 +78,7 @@ export function AppHeader({
   ) : (
     <Icon className="size-5 text-maxhealth shrink-0" />
   )
-  const heading = <h1 {...{ [HEADER_TRUNCATE_ATTR]: "" }} className="font-semibold truncate min-w-0 text-sm sm:text-base">{title}</h1>
+  const heading = <p {...{ [HEADER_TRUNCATE_ATTR]: "" }} className="font-semibold truncate min-w-0 text-sm sm:text-base">{title}</p>
 
   return (
     <HeaderCompactContext.Provider value={compact}>

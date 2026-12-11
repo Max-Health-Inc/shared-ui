@@ -22,7 +22,7 @@ export function PasscodePrompt({ label, description, onSubmit, t: appT }: Passco
     <div data-slot="passcode-prompt" className="flex flex-col items-center justify-center py-24 gap-6 max-w-sm mx-auto px-4">
       <Lock className="size-12 text-muted-foreground" />
       <div className="text-center space-y-2">
-        <h2 className="text-xl font-semibold">{t("Passcode Required")}</h2>
+        <h1 className="text-xl font-semibold">{t("Passcode Required")}</h1>
         {label && <p className="text-muted-foreground">{label}</p>}
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
