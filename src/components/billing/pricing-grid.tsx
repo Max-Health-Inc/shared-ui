@@ -19,13 +19,6 @@ export interface PricingGridProps {
   className?: string
 }
 
-const COLUMNS: Record<number, string> = {
-  1: "sm:grid-cols-1",
-  2: "sm:grid-cols-2",
-  3: "sm:grid-cols-2 lg:grid-cols-3",
-  4: "sm:grid-cols-2 lg:grid-cols-4",
-}
-
 export function PricingGrid({
   plans,
   currentPlanId,
@@ -61,7 +54,7 @@ export function PricingGrid({
           ))}
         </div>
       )}
-      <div className={cn("grid gap-4", COLUMNS[Math.min(plans.length, 4)] ?? COLUMNS[4])}>
+      <div className="flex flex-wrap gap-4">
         {plans.map((plan) => {
           const current = plan.id === currentPlanId
           return (
@@ -74,6 +67,7 @@ export function PricingGrid({
               locale={locale}
               renewal={renewal}
               t={appT}
+              className="min-w-0 flex-[1_1_16rem]"
             />
           )
         })}
