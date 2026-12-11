@@ -9,6 +9,8 @@ interface SectionHeaderProps extends Omit<React.ComponentProps<"div">, "title"> 
   subtitle?: React.ReactNode
   actions?: React.ReactNode
   size?: "sm" | "md" | "lg"
+  /** The title's heading element: h1 when the section heads the page. */
+  as?: "h1" | "h2" | "h3"
   children?: React.ReactNode
   /** Make section collapsible (auto-enabled when children are present) */
   collapsible?: boolean
@@ -31,6 +33,7 @@ function SectionHeader({
   subtitle,
   actions,
   size = "lg",
+  as: Heading = "h2",
   className,
   children,
   collapsible,
@@ -73,7 +76,7 @@ function SectionHeader({
             />
           )}
           <div className="min-w-0">
-            <h2 className={cn(sizeClasses[size], "break-words")}>{title}</h2>
+            <Heading className={cn(sizeClasses[size], "break-words")}>{title}</Heading>
             {subtitle && (
               <p className="mt-1 text-sm text-foreground/50">{subtitle}</p>
             )}
