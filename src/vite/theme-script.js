@@ -1,7 +1,7 @@
 /**
  * Vite plugin that writes the pre-paint theme script (`themeScript`) into an SPA's
- * `index.html` as the first child of `<head>`, so a stored theme applies before anything
- * paints. Pass the same options as the app's `<ThemeProvider>`.
+ * `index.html` right after `<meta charset>` (first in `<head>` without one), so a stored theme
+ * applies before anything paints and the encoding stays declared within the first 1024 bytes. Pass the same options as the app's `<ThemeProvider>`.
  *
  * Usage in an app's `vite.config.ts`:
  * ```ts
@@ -10,6 +10,8 @@
  * ```
  */
 import { themeScript } from "../lib/theme.js"
+
+const CHARSET_META = /<meta\s+charset=[^>]*>/i
 
 /**
  * @param {import("../lib/theme.js").ThemeScriptOptions} [options]
@@ -20,6 +22,11 @@ export function themeScriptPlugin(options = {}) {
 
   return {
     name: "maxhealth-theme-script",
-    transformIndexHtml: () => [{ tag: "script", children, injectTo: "head-prepend" }],
+    transformIndexHtml: (html) => {
+      const charset = CHARSET_META.exec(html)
+      if (!charset) return [{ tag: "script", children, injectTo: "head-prepend" }]
+      const at = charset.index + charset[0].length
+      return `${html.slice(0, at)}<script>${children}</script>${html.slice(at)}`
+    },
   }
 }

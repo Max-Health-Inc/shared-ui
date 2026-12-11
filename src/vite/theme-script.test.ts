@@ -8,17 +8,22 @@ import { themeScriptPlugin } from "./index"
 
 const options: ThemeScriptOptions = { defaultTheme: { daytime: { from: 8, to: 20 } }, storageKey: "app-theme" }
 
-function transform(plugin: ReturnType<typeof themeScriptPlugin>) {
+function transform(plugin: ReturnType<typeof themeScriptPlugin>, html = "<html><head></head><body></body></html>") {
   const hook = plugin.transformIndexHtml
   if (typeof hook !== "function") throw new Error("expected a plain transformIndexHtml function")
-  return Reflect.apply(hook, {}, ["<html><head></head><body></body></html>", { path: "/index.html", filename: "index.html" }])
+  return Reflect.apply(hook, {}, [html, { path: "/index.html", filename: "index.html" }])
 }
 
 describe("themeScriptPlugin", () => {
-  it("prepends the provider's own pre-paint script to <head>", () => {
+  it("prepends the provider's own pre-paint script to a <head> without a charset", () => {
     expect(transform(themeScriptPlugin(options))).toEqual([
       { tag: "script", children: themeScript(options), injectTo: "head-prepend" },
     ])
+  })
+
+  it("follows <meta charset> so the encoding is still declared in the first 1024 bytes", () => {
+    const out = transform(themeScriptPlugin(options), '<html><head><meta charset="UTF-8" /><title>t</title></head></html>')
+    expect(out).toBe(`<html><head><meta charset="UTF-8" /><script>${themeScript(options)}</script><title>t</title></head></html>`)
   })
 
   it("defaults to the provider's defaults", () => {
@@ -33,7 +38,7 @@ describe("themeScriptPlugin", () => {
       await Promise.all(dirs.map((dir) => rm(dir, { recursive: true, force: true })))
     })
 
-    it("writes the script as the first child of <head>", async () => {
+    it("writes the script right after <meta charset>, ahead of everything else", async () => {
       const root = await mkdtemp(join(tmpdir(), "theme-script-"))
       dirs.push(root)
       await writeFile(
@@ -52,7 +57,7 @@ describe("themeScriptPlugin", () => {
 
       const html = await readFile(join(root, "dist", "index.html"), "utf8")
       const head = html.slice(html.indexOf("<head>") + "<head>".length).trimStart()
-      expect(head.startsWith(`<script>${themeScript(options)}</script>`)).toBe(true)
+      expect(head.startsWith(`<meta charset="UTF-8" /><script>${themeScript(options)}</script>`)).toBe(true)
     })
   })
 })
