@@ -105,6 +105,7 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
+  if (self.registration.navigationPreload) event.waitUntil(self.registration.navigationPreload.enable());
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
@@ -145,7 +146,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  event.respondWith(networkFirst(request));
+  event.respondWith(networkFirst(request, event.preloadResponse));
 });
 
 self.addEventListener("message", (event) => {
@@ -292,9 +293,10 @@ async function cacheFirst(request) {
   }
 }
 
-async function networkFirst(request) {
+async function networkFirst(request, preloadResponse) {
   try {
-    const response = await fetch(request);
+    const preloaded = preloadResponse ? await preloadResponse.catch(() => undefined) : undefined;
+    const response = preloaded || await fetch(request);
     if (response.ok) {
       const cache = await caches.open(CACHE_NAME);
       cache.put(request, response.clone());

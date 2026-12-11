@@ -112,7 +112,10 @@ function loadWorker(respond: (request: Request) => Response, privateCaches: { na
     clients: { claim: async () => {} },
     skipWaiting: async () => {},
     location: new URL("https://app.test/"),
-    registration: { scope: "https://app.test/" },
+    registration: {
+      scope: "https://app.test/",
+      navigationPreload: { enabled: false, async enable() { this.enabled = true } },
+    },
   }
   const { caches, stores } = makeCacheStorage()
   const fetched: string[] = []
@@ -124,7 +127,7 @@ function loadWorker(respond: (request: Request) => Response, privateCaches: { na
   new Function("self", "caches", "fetch", renderWorker(privateCaches))(worker, caches, fetch_)
 
   /** Dispatch a fetch; resolves to null when the worker leaves the request to the browser. */
-  async function dispatchFetch(url: string, init?: RequestInit): Promise<Response | null> {
+  async function dispatchFetch(url: string, init?: RequestInit, preloadResponse?: Promise<Response | undefined>): Promise<Response | null> {
     const handler = listeners.get("fetch")
     if (!handler) throw new Error("worker registered no fetch handler")
     let responded: Promise<Response> | undefined
@@ -133,6 +136,7 @@ function loadWorker(respond: (request: Request) => Response, privateCaches: { na
       request: new Request(url, init),
       respondWith: (p: Promise<Response>) => void (responded = p),
       waitUntil: (p: Promise<unknown>) => void pending.push(p),
+      preloadResponse: preloadResponse ?? Promise.resolve(undefined),
     })
     const response = responded ? await responded : null
     await Promise.all(pending)
@@ -159,7 +163,7 @@ function loadWorker(respond: (request: Request) => Response, privateCaches: { na
     handler({ data, ports })
   }
 
-  return { handleFetch, dispatchFetch, postMessage, activate, caches, stores, fetched }
+  return { handleFetch, dispatchFetch, postMessage, activate, caches, stores, fetched, registration: worker.registration }
 }
 
 const html = () => new Response("<!doctype html>", { headers: { "content-type": "text/html" } })
@@ -370,6 +374,33 @@ describe("generated worker: navigations", () => {
     expect(seen?.redirect).toBe("manual")
     expect(response?.status).toBe(302)
     expect(await worker.caches.match("https://app.test/dashboard")).toBeUndefined()
+  })
+})
+
+describe("generated worker: navigation preload", () => {
+  it("turns navigation preload on when it activates, so a page request starts while the worker boots", async () => {
+    const worker = loadWorker(() => html())
+    await worker.activate()
+    expect(worker.registration.navigationPreload.enabled).toBe(true)
+  })
+
+  it("answers a navigation with the preloaded response instead of fetching it a second time", async () => {
+    const worker = loadWorker(() => new Response("from fetch"))
+    const response = await worker.dispatchFetch("https://app.test/", undefined, Promise.resolve(new Response("preloaded", { headers: { "content-type": "text/html" } })))
+    expect(await response?.text()).toBe("preloaded")
+    expect(worker.fetched).toEqual([])
+  })
+
+  it("still keeps the preloaded page for offline use", async () => {
+    const worker = loadWorker(() => new Response("from fetch"))
+    await worker.dispatchFetch("https://app.test/", undefined, Promise.resolve(new Response("preloaded")))
+    expect(await (await worker.caches.match("https://app.test/"))?.text()).toBe("preloaded")
+  })
+
+  it("fetches the page itself when no preload was made or it failed", async () => {
+    const worker = loadWorker(() => new Response("from fetch"))
+    const response = await worker.dispatchFetch("https://app.test/", undefined, Promise.reject(new Error("offline")))
+    expect(await response?.text()).toBe("from fetch")
   })
 })
 
