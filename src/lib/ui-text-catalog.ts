@@ -252,6 +252,36 @@ export const UI_TEXT: Record<string, readonly string[]> = {
     "Algo salió mal. Inténtalo de nuevo.",
     "Qualcosa è andato storto. Riprova.",
   ],
+  "Runtime settings": ["Laufzeiteinstellungen", "Paramètres d'exécution", "Ajustes en tiempo de ejecución", "Impostazioni di runtime"],
+  "Stored in this app's database and read on every request, secrets encrypted at rest. A stored value overrides the environment; clear it to fall back.": [
+    "In der Datenbank dieser App gespeichert und bei jeder Anfrage gelesen, Geheimnisse verschlüsselt. Ein gespeicherter Wert hat Vorrang vor der Umgebung; löschen Sie ihn, um zur Umgebung zurückzukehren.",
+    "Enregistrés dans la base de données de cette application et lus à chaque requête, les secrets étant chiffrés. Une valeur enregistrée prime sur l'environnement ; effacez-la pour y revenir.",
+    "Guardados en la base de datos de esta app y leídos en cada solicitud, con los secretos cifrados. Un valor guardado prevalece sobre el entorno; bórrelo para volver a él.",
+    "Salvate nel database di questa app e lette a ogni richiesta, con i segreti cifrati. Un valore salvato prevale sull'ambiente; cancellalo per tornare all'ambiente.",
+  ],
+  Stored: ["Gespeichert", "Enregistré", "Guardado", "Salvato"],
+  "From environment": ["Aus der Umgebung", "Depuis l'environnement", "Del entorno", "Dall'ambiente"],
+  "Not set": ["Nicht gesetzt", "Non défini", "Sin definir", "Non impostato"],
+  Clear: ["Löschen", "Effacer", "Borrar", "Cancella"],
+  "Set. Leave blank to keep.": [
+    "Gesetzt. Leer lassen, um ihn zu behalten.",
+    "Défini. Laissez vide pour le conserver.",
+    "Definido. Déjelo vacío para conservarlo.",
+    "Impostato. Lascia vuoto per mantenerlo.",
+  ],
+  "Save settings": ["Einstellungen speichern", "Enregistrer les paramètres", "Guardar ajustes", "Salva impostazioni"],
+  "Secrets cannot be stored": [
+    "Geheimnisse können nicht gespeichert werden",
+    "Les secrets ne peuvent pas être enregistrés",
+    "No se pueden guardar secretos",
+    "Impossibile salvare i segreti",
+  ],
+  "This deployment has no ENCRYPTION_KEY. Settings that are not secret still save.": [
+    "Diese Bereitstellung hat keinen ENCRYPTION_KEY. Einstellungen, die nicht geheim sind, werden trotzdem gespeichert.",
+    "Ce déploiement n'a pas de ENCRYPTION_KEY. Les paramètres non secrets sont tout de même enregistrés.",
+    "Este despliegue no tiene ENCRYPTION_KEY. Los ajustes que no son secretos se guardan igualmente.",
+    "Questa distribuzione non ha ENCRYPTION_KEY. Le impostazioni non segrete vengono comunque salvate.",
+  ],
 
   // ── Light / dark ──────────────────────────────────────────────────────────
   "Toggle theme": ["Farbschema wechseln", "Changer de thème", "Cambiar tema", "Cambia tema"],
