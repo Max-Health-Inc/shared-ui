@@ -1,6 +1,7 @@
 import { createContext, useContext, type ComponentType, type ReactNode } from "react"
 import { ArrowRight, LogIn, LogOut, AlertTriangle, RefreshCw, type LucideIcon } from "lucide-react"
-import { AppHeader, type AppHeaderProps } from "./app-header"
+import type { AppHeaderProps } from "./app-header"
+import { AppShellFrame } from "./app-shell-frame"
 import { Button } from "./button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./dialog"
 import { PendingButton } from "./pending-button"
@@ -103,12 +104,12 @@ export function SmartAppShell({
     </PatientContext.Provider>
   ) : (
     <PatientContext.Provider value={patientId}>
-    {/* min-h-dvh: 100vh ignores retracting browser UI. data-slot is what scenes.css keys on. */}
-    <div data-slot="app-shell" className="flex flex-col h-full min-h-dvh bg-background">
-      {/* Any new state defaults to offering Sign Out. */}
-      <AppHeader {...header} t={header.t ?? appT} authenticated={state !== "unauthenticated"} onSignOut={handleLogout} onSwitchPatient={switchPatient && canSwitchPatient ? login : undefined} userName={userName} accountUrl={accountUrl} />
-
-      <main className={`${maxWidth} mx-auto px-safe-4 pt-6 pb-safe-6 flex-1 overflow-y-auto w-full`}>
+    <AppShellFrame
+      // Any new state defaults to offering Sign Out.
+      header={{ ...header, t: header.t ?? appT, authenticated: state !== "unauthenticated", onSignOut: handleLogout, onSwitchPatient: switchPatient && canSwitchPatient ? login : undefined, userName, accountUrl }}
+      maxWidth={maxWidth}
+      after={sessionExpiredDialog}
+    >
         {state === "loading" || state === "callback" ? (
           renderLoading ? (
             renderLoading(state)
@@ -127,7 +128,7 @@ export function SmartAppShell({
             <div className="flex flex-col items-center justify-center py-24 gap-6">
               <div className="w-full text-center space-y-3">
                 <AlertTriangle className="size-12 mx-auto text-amber-500" />
-                <h2 className="text-xl font-semibold break-words">{t("Session Expired")}</h2>
+                <h1 className="text-xl font-semibold break-words">{t("Session Expired")}</h1>
                 <p className="mx-auto w-full max-w-md text-muted-foreground">
                   {error ?? t("Your session has expired. Please sign in again to continue.")}
                 </p>
@@ -154,9 +155,7 @@ export function SmartAppShell({
         ) : (
           children
         )}
-      </main>
-      {sessionExpiredDialog}
-    </div>
+    </AppShellFrame>
     </PatientContext.Provider>
   )
 

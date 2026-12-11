@@ -26,6 +26,7 @@ export { Toaster, type ThemedToasterProps } from "./components/sonner"
 export { ErrorBoundary, type ErrorBoundaryProps } from "./components/error-boundary"
 export { ServiceUnavailable, type ServiceUnavailableProps, type ServiceErrorVariant } from "./components/service-unavailable"
 export { AppHeader, type AppHeaderProps } from "./components/app-header"
+export { AppShellFrame, type AppShellFrameProps } from "./components/app-shell-frame"
 export { UserProfileFormFields, type UserProfileFormFieldsProps, type UserProfileData } from "./components/user-profile-fields"
 export { SmartAppShell, usePatientId, type SmartAppShellProps } from "./components/smart-app-shell"
 export { SignInLanding, type SignInLandingProps } from "./components/sign-in-landing"
@@ -66,6 +67,7 @@ export { createTabHold, type TabHold, type TabHeld, type TabHoldOptions, type Ta
 export { createSmartAppConfig, createSmartAuth, buildFhirBaseUrl, buildAppStoreUrl, appBaseUrl, setAppBasePath, configuredAccountUrl, setAccountUrl, configuredDeploymentStage, setDeploymentStage, configuredSessionProbe, setSessionProbeUrl, isTestStage, type SmartAppConfig, type SmartAppEnv } from "./lib/smart-app-config"
 export { CHART_COLORS } from "./lib/chart-colors"
 export { mountApp, type MountAppOptions } from "./lib/mount-app"
+export { installStaleChunkReload, type StaleChunkReloadOptions } from "./lib/stale-chunk-reload"
 
 // FHIR helpers
 export { bundleResources, conceptLabel, conceptName, extensionOf, extensionsOf, formatHumanName, formatHumanNames, humanNameText, isPractitionerReference, matchedResources, medicalRecordNumber, memberId, parseFhirReference, parseFhirUser, referenceId, relativeReference, type ClassifiedFhirUser, type FhirBundleEntries, type FhirCoverageIds, type FhirExtensionLike, type FhirHumanName, type FhirIdentifier, type FhirReference, type FhirUserRole } from "./lib/fhir-helpers"

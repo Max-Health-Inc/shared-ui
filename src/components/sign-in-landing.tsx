@@ -63,7 +63,7 @@ export function SignInLanding({
           ) : (
             <Icon className="size-16 mx-auto text-muted-foreground/30" />
           )}
-          <h2 className="text-xl font-semibold break-words sm:text-2xl">{title}</h2>
+          <h1 className="text-xl font-semibold break-words sm:text-2xl">{title}</h1>
           <div className="mx-auto w-full max-w-md text-muted-foreground">{description}</div>
         </div>
         <div className="flex flex-col sm:flex-row items-center gap-3">

@@ -17,7 +17,7 @@ export function ShareLinkExpired({ description, t: appT }: ShareLinkExpiredProps
         <ShieldOff className="size-10 text-amber-600 dark:text-amber-400" />
       </div>
       <div className="space-y-2">
-        <h2 className="text-xl font-semibold">{t("This Link Has Expired")}</h2>
+        <h1 className="text-xl font-semibold">{t("This Link Has Expired")}</h1>
         <p className="text-muted-foreground text-sm leading-relaxed">{description}</p>
       </div>
       <div className="bg-muted/50 rounded-lg p-4 w-full space-y-2 text-sm text-muted-foreground">
