@@ -139,7 +139,11 @@ self.addEventListener("fetch", (event) => {
   // megabytes: cloning it into Cache Storage left PHI at rest and doubled the I/O.
   if (url.origin !== self.location.origin) return;
   if (request.headers.has("authorization") || request.headers.has("range")) return;
-  if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname.startsWith("/api/")) {
+    // A navigation was already preloaded; fetching it again would replay one-time requests such as an OAuth callback.
+    if (request.mode === "navigate") event.respondWith(preloadedOrFetch(request, event.preloadResponse));
+    return;
+  }
 
   if (url.pathname.match(/\\.(png|jpg|jpeg|webp|svg|gif|ico|woff2?|css|js|wasm|dcm)$/)) {
     event.respondWith(cacheFirst(request));
@@ -293,10 +297,14 @@ async function cacheFirst(request) {
   }
 }
 
+async function preloadedOrFetch(request, preloadResponse) {
+  const preloaded = preloadResponse ? await preloadResponse.catch(() => undefined) : undefined;
+  return preloaded || fetch(request);
+}
+
 async function networkFirst(request, preloadResponse) {
   try {
-    const preloaded = preloadResponse ? await preloadResponse.catch(() => undefined) : undefined;
-    const response = preloaded || await fetch(request);
+    const response = await preloadedOrFetch(request, preloadResponse);
     if (response.ok) {
       const cache = await caches.open(CACHE_NAME);
       cache.put(request, response.clone());
