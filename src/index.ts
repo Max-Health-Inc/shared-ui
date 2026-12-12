@@ -145,6 +145,7 @@ export {
 } from "./hooks/use-smart-auth"
 export { useSessionRecheck, type RecheckableAuth } from "./hooks/use-session-recheck"
 export { usePendingAction, type PendingAction, type UsePendingActionReturn } from "./hooks/use-pending-action"
+export { useLoaded, createLatestLoad, type Loaded, type LoadOutcome } from "./hooks/use-loaded"
 export {
   useScene,
   SCENES,
