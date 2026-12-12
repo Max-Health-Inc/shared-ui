@@ -132,8 +132,11 @@ function loadWorker(respond: (request: Request) => Response, privateCaches: { na
     if (!handler) throw new Error("worker registered no fetch handler")
     let responded: Promise<Response> | undefined
     const pending: Promise<unknown>[] = []
+    const { mode, ...rest } = init ?? {}
+    const request = new Request(url, mode === "navigate" ? rest : init)
+    if (mode === "navigate") Object.defineProperty(request, "mode", { value: "navigate" })
     handler({
-      request: new Request(url, init),
+      request,
       respondWith: (p: Promise<Response>) => void (responded = p),
       waitUntil: (p: Promise<unknown>) => void pending.push(p),
       preloadResponse: preloadResponse ?? Promise.resolve(undefined),
@@ -395,6 +398,28 @@ describe("generated worker: navigation preload", () => {
     const worker = loadWorker(() => new Response("from fetch"))
     await worker.dispatchFetch("https://app.test/", undefined, Promise.resolve(new Response("preloaded")))
     expect(await (await worker.caches.match("https://app.test/"))?.text()).toBe("preloaded")
+  })
+
+  it("answers an /api/ navigation such as a sign-in callback with the preload, so its one-time code is sent once", async () => {
+    const worker = loadWorker(() => new Response("second request"))
+    const callback = "https://app.test/api/auth/callback?code=once&state=s"
+    const preloaded = new Response(null, { status: 302, headers: { Location: "/" } })
+    const response = await worker.dispatchFetch(callback, { mode: "navigate" }, Promise.resolve(preloaded))
+    expect(response?.status).toBe(302)
+    expect(worker.fetched).toEqual([])
+    expect(await worker.caches.match(callback)).toBeUndefined()
+  })
+
+  it("fetches an /api/ navigation once itself when no preload was made", async () => {
+    const worker = loadWorker(() => new Response("fetched"))
+    const response = await worker.dispatchFetch("https://app.test/api/auth/login", { mode: "navigate" })
+    expect(await response?.text()).toBe("fetched")
+    expect(worker.fetched).toEqual(["https://app.test/api/auth/login"])
+  })
+
+  it("still leaves an /api/ request that is not a navigation to the browser", async () => {
+    const worker = loadWorker(() => new Response("x"))
+    expect(await worker.dispatchFetch("https://app.test/api/me")).toBeNull()
   })
 
   it("fetches the page itself when no preload was made or it failed", async () => {
