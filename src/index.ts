@@ -117,7 +117,7 @@ export { errorStatus, serviceErrorVariant } from "./lib/service-error"
 export { browserConnectivity, connectivityOf, type Connectivity } from "./lib/connectivity"
 
 // Hooks
-export { useBranding, setBrandingSource, resolveBrandBundleUrl, parseBrandBundle, type BrandInfo, type SmartConfigurationReader } from "./hooks/use-branding"
+export { useBranding, setBrandingSource, resolveBrandBundleUrl, parseBrandBundle, type BrandInfo, type BrandSelection, type SmartConfigurationReader } from "./hooks/use-branding"
 export { useCopyToClipboard, type CopyToClipboard } from "./hooks/use-copy-to-clipboard"
 export {
   useDebouncedSearch,
