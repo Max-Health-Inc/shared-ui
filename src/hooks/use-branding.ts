@@ -57,15 +57,16 @@ const FALLBACK_BRAND: BrandInfo = { name: 'Proxy Smart', logoUrl: null, website:
 
 const trimSlashes = (url: string): string => url.replace(/\/+$/, '')
 
-const endpointCount = (org: BundleResource): number => (Array.isArray(org.endpoint) ? org.endpoint.length : 0)
+/** Fewer endpoints is narrower; on a tie a sub-brand (partOf) is narrower than its parent. */
+const breadth = (org: BundleResource): number => (Array.isArray(org.endpoint) ? org.endpoint.length : 0) * 2 + (org.partOf === undefined ? 1 : 0)
 
 /** The narrowest brand listing the endpoint; when sub-brands share it, their parent. */
 function brandOfEndpoint(orgs: BundleResource[], endpoints: BundleResource[], address: string): BundleResource | undefined {
   const ids = new Set(endpoints.flatMap(e => (e.id && e.address && trimSlashes(e.address) === trimSlashes(address) ? [`Endpoint/${e.id}`] : [])))
   const listing = orgs.filter(org => org.endpoint?.some(ref => ref?.reference !== undefined && ids.has(ref.reference)))
   if (listing.length === 0) return undefined
-  const narrowest = Math.min(...listing.map(endpointCount))
-  const owners = listing.filter(org => endpointCount(org) === narrowest)
+  const narrowest = Math.min(...listing.map(breadth))
+  const owners = listing.filter(org => breadth(org) === narrowest)
   return owners.length === 1 ? owners[0] : listing.find(org => org.partOf === undefined) ?? owners[0]
 }
 
