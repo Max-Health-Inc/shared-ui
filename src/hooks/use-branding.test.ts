@@ -245,3 +245,33 @@ describe("resolveBrandBundleUrl", () => {
     expect(asked).toBe(1)
   })
 })
+
+describe("parseBrandBundle selection", () => {
+  const endpoint = (id: string, address: string) => ({ resource: { resourceType: "Endpoint", id, address } })
+  const org = (id: string, name: string, endpoints: string[], extra: Record<string, unknown> = {}) => ({
+    resource: { resourceType: "Organization", id, name, endpoint: endpoints.map((e) => ({ reference: `Endpoint/${e}` })), ...extra },
+  })
+  const bundle = {
+    entry: [
+      org("primary", "Acme Health", ["main", "lab"], { identifier: [{ system: "urn:ietf:rfc:3986", value: "https://acme.example" }] }),
+      endpoint("main", "https://acme.example/proxy-smart-backend/main/R4"),
+      endpoint("lab", "https://acme.example/proxy-smart-backend/lab/R4"),
+      org("lab-brand", "Acme Lab", ["lab"], { partOf: { reference: "Organization/primary" }, identifier: [{ value: "https://lab.acme.example" }] }),
+    ],
+  }
+
+  it("names the narrowest brand listing the active endpoint", () => {
+    expect(parseBrandBundle(bundle, { endpointAddress: "https://acme.example/proxy-smart-backend/lab/R4/" }).name).toBe("Acme Lab")
+    expect(parseBrandBundle(bundle, { endpointAddress: "https://acme.example/proxy-smart-backend/main/R4" }).name).toBe("Acme Health")
+  })
+
+  it("names the parent when several sub-brands share the endpoint", () => {
+    const shared = { entry: [...bundle.entry, org("lab-2", "Acme Lab East", ["lab"], { partOf: { reference: "Organization/primary" } })] }
+    expect(parseBrandBundle(shared, { endpointAddress: "https://acme.example/proxy-smart-backend/lab/R4" }).name).toBe("Acme Health")
+  })
+
+  it("falls back to the brand user_access_brand_identifier names, then to the first", () => {
+    expect(parseBrandBundle(bundle, { identifier: { value: "https://lab.acme.example" } }).name).toBe("Acme Lab")
+    expect(parseBrandBundle(bundle, { endpointAddress: "https://elsewhere.example/fhir", identifier: { system: "urn:ietf:rfc:3986", value: "https://nope.example" } }).name).toBe("Acme Health")
+  })
+})

@@ -16,13 +16,31 @@ interface BundleTelecom {
   value?: string
 }
 
+interface BundleIdentifier {
+  system?: string
+  value?: string
+}
+
 interface BundleEntry {
   resource?: {
     resourceType?: string
+    id?: string
     name?: string
+    address?: string
+    endpoint?: ({ reference?: string } | null | undefined)[]
+    partOf?: unknown
+    identifier?: (BundleIdentifier | null | undefined)[]
     extension?: (BundleExtension | null | undefined)[]
     telecom?: (BundleTelecom | null | undefined)[]
   }
+}
+
+type BundleResource = NonNullable<BundleEntry['resource']>
+
+/** Which brand the app is under: the endpoint it signs in to, else the server's `user_access_brand_identifier`. */
+export interface BrandSelection {
+  endpointAddress?: string | null
+  identifier?: { system?: string; value: string } | null
 }
 
 export interface BrandInfo {
@@ -37,15 +55,41 @@ function isBundleEntry(value: unknown): value is BundleEntry {
 
 const FALLBACK_BRAND: BrandInfo = { name: 'Proxy Smart', logoUrl: null, website: null }
 
-/** Extract brand name and logo from a User-Access Brand Bundle. */
-export function parseBrandBundle(bundle: unknown): BrandInfo {
+const trimSlashes = (url: string): string => url.replace(/\/+$/, '')
+
+const endpointCount = (org: BundleResource): number => (Array.isArray(org.endpoint) ? org.endpoint.length : 0)
+
+/** The narrowest brand listing the endpoint; when sub-brands share it, their parent. */
+function brandOfEndpoint(orgs: BundleResource[], endpoints: BundleResource[], address: string): BundleResource | undefined {
+  const ids = new Set(endpoints.flatMap(e => (e.id && e.address && trimSlashes(e.address) === trimSlashes(address) ? [`Endpoint/${e.id}`] : [])))
+  const listing = orgs.filter(org => org.endpoint?.some(ref => ref?.reference !== undefined && ids.has(ref.reference)))
+  if (listing.length === 0) return undefined
+  const narrowest = Math.min(...listing.map(endpointCount))
+  const owners = listing.filter(org => endpointCount(org) === narrowest)
+  return owners.length === 1 ? owners[0] : listing.find(org => org.partOf === undefined) ?? owners[0]
+}
+
+const identifiedBy = (org: BundleResource, wanted: { system?: string; value: string }): boolean =>
+  org.identifier?.some(id => id?.value === wanted.value && (wanted.system === undefined || id.system === wanted.system)) ?? false
+
+function selectBrand(resources: BundleResource[], { endpointAddress, identifier }: BrandSelection): BundleResource | undefined {
+  const orgs = resources.filter(r => r.resourceType === 'Organization')
+  const endpoints = resources.filter(r => r.resourceType === 'Endpoint')
+  return (endpointAddress ? brandOfEndpoint(orgs, endpoints, endpointAddress) : undefined)
+    ?? (identifier ? orgs.find(org => identifiedBy(org, identifier)) : undefined)
+    ?? orgs[0]
+}
+
+/** Extract brand name and logo from a User-Access Brand Bundle, for the brand `selection` names (else the first). */
+export function parseBrandBundle(bundle: unknown, selection: BrandSelection = {}): BrandInfo {
   const fallback = FALLBACK_BRAND
   if (typeof bundle !== 'object' || bundle === null) return fallback
   const entries: unknown = 'entry' in bundle ? bundle.entry : undefined
   if (!Array.isArray(entries)) return fallback
 
   const list: readonly unknown[] = entries
-  const org = list.filter(isBundleEntry).find(e => e.resource?.resourceType === 'Organization')?.resource
+  const resources = list.filter(isBundleEntry).flatMap(e => (e.resource ? [e.resource] : []))
+  const org = selectBrand(resources, selection)
   if (!org) return fallback
 
   const name = org.name != null && org.name !== "" ? org.name : fallback.name
@@ -99,29 +143,39 @@ function brandBundleUrlFrom(config: unknown): string | null {
   return typeof url === 'string' && url !== '' ? url : null
 }
 
-export async function resolveBrandBundleUrl(fetchFn: typeof fetch = fetch): Promise<string> {
-  if (!fhirBaseUrl) return '/branding.json'
+function brandIdentifierFrom(config: unknown): BrandSelection['identifier'] {
+  if (typeof config !== 'object' || config === null || !('user_access_brand_identifier' in config)) return null
+  const id: unknown = config.user_access_brand_identifier
+  if (typeof id !== 'object' || id === null || !('value' in id) || typeof id.value !== 'string') return null
+  const system = 'system' in id && typeof id.system === 'string' ? id.system : undefined
+  return system ? { system, value: id.value } : { value: id.value }
+}
+
+/** Where the bundle is and which of its brands the server says it is, from one read of its SMART configuration. */
+async function brandSource(fetchFn: typeof fetch): Promise<{ url: string; identifier: BrandSelection['identifier'] }> {
+  if (!fhirBaseUrl) return { url: '/branding.json', identifier: null }
   try {
-    const advertised = brandBundleUrlFrom(await smartConfiguration(fhirBaseUrl, fetchFn))
-    if (advertised) return advertised
+    const config = await smartConfiguration(fhirBaseUrl, fetchFn)
+    return { url: brandBundleUrlFrom(config) ?? new URL('/branding.json', fhirBaseUrl).href, identifier: brandIdentifierFrom(config) }
   } catch {
-    // fall through to the server's conventional location
+    return { url: new URL('/branding.json', fhirBaseUrl).href, identifier: null }
   }
-  return new URL('/branding.json', fhirBaseUrl).href
+}
+
+export async function resolveBrandBundleUrl(fetchFn: typeof fetch = fetch): Promise<string> {
+  return (await brandSource(fetchFn)).url
 }
 
 function fetchBrand(): Promise<BrandInfo> {
   if (cachedBrand) return Promise.resolve(cachedBrand)
   if (fetchPromise) return fetchPromise
 
-  fetchPromise = resolveBrandBundleUrl()
-    .then(url => fetch(url, { headers: { Accept: 'application/fhir+json, application/json' } }))
-    .then(res => {
+  const endpointAddress = fhirBaseUrl
+  fetchPromise = brandSource(fetch)
+    .then(async ({ url, identifier }) => {
+      const res = await fetch(url, { headers: { Accept: 'application/fhir+json, application/json' } })
       if (!res.ok) throw new Error(String(res.status))
-      return res.json()
-    })
-    .then(bundle => {
-      cachedBrand = parseBrandBundle(bundle)
+      cachedBrand = parseBrandBundle(await res.json(), { endpointAddress, identifier })
       return cachedBrand
     })
     .catch(() => {
