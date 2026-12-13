@@ -265,6 +265,11 @@ describe("parseBrandBundle selection", () => {
     expect(parseBrandBundle(bundle, { endpointAddress: "https://acme.example/proxy-smart-backend/main/R4" }).name).toBe("Acme Health")
   })
 
+  it("names the sub-brand when it and its parent list only that endpoint", () => {
+    const single = { entry: [org("group", "Acme Group", ["lab"]), endpoint("lab", "https://acme.example/proxy-smart-backend/lab/R4"), org("clinic", "Acme Clinic", ["lab"], { partOf: { reference: "Organization/group" } })] }
+    expect(parseBrandBundle(single, { endpointAddress: "https://acme.example/proxy-smart-backend/lab/R4" }).name).toBe("Acme Clinic")
+  })
+
   it("names the parent when several sub-brands share the endpoint", () => {
     const shared = { entry: [...bundle.entry, org("lab-2", "Acme Lab East", ["lab"], { partOf: { reference: "Organization/primary" } })] }
     expect(parseBrandBundle(shared, { endpointAddress: "https://acme.example/proxy-smart-backend/lab/R4" }).name).toBe("Acme Health")
