@@ -176,7 +176,7 @@ export {
   type DaytimeTheme,
   type ThemeScriptOptions,
 } from "./lib/theme"
-export { APP_SPLASH_ID, APP_SPLASH_FADE_MS, dismissSplashWhenRootPaints } from "./lib/app-splash"
+export { APP_SPLASH_ID, APP_SPLASH_FADE_MS, bootAfterFirstPaint, dismissSplashWhenRootPaints } from "./lib/app-splash"
 export { ModeToggle, type ModeToggleProps } from "./components/mode-toggle"
 export { SettingsDialog, type SettingsDialogProps } from "./components/settings-dialog"
 export { SettingsLayout, type SettingsLayoutProps, type SettingsSection } from "./components/settings-layout"
