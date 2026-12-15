@@ -10,8 +10,8 @@ const Glyph = (props: { className?: string }) => createElement("svg", { ...props
 
 function transform(plugin: ReturnType<typeof appSplashPlugin>) {
   const hook = plugin.transformIndexHtml
-  if (typeof hook !== "function") throw new Error("expected a plain transformIndexHtml function")
-  return Reflect.apply(hook, {}, ["<html><head></head><body></body></html>", { path: "/index.html", filename: "index.html" }])
+  if (!hook || typeof hook === "function") throw new Error("expected an ordered transformIndexHtml hook")
+  return Reflect.apply(hook.handler, {}, ["<html><head></head><body></body></html>", { path: "/index.html", filename: "index.html" }])
 }
 
 describe("appSplashPlugin", () => {
@@ -47,6 +47,24 @@ describe("appSplashPlugin", () => {
       const html = await readFile(join(root, "dist", "index.html"), "utf8")
       expect(html.indexOf('id="app-splash"')).toBeLessThan(html.indexOf('id="root"'))
       expect(html).toContain("dismissSplashWhenRootPaints")
+    })
+
+    it("fetches the entry at once but runs it only after the splash has painted", async () => {
+      const root = await mkdtemp(join(tmpdir(), "app-splash-"))
+      dirs.push(root)
+      await writeFile(
+        join(root, "index.html"),
+        '<!doctype html><html><head><title>t</title></head><body><div id="root"></div><script type="module" src="./main.js"></script></body></html>',
+      )
+      await writeFile(join(root, "main.js"), "document.title = 'ok'\n")
+      await build({ root, configFile: false, logLevel: "silent", plugins: [appSplashPlugin({ icon: Glyph })], build: { outDir: join(root, "dist") } })
+
+      const html = await readFile(join(root, "dist", "index.html"), "utf8")
+      const entry = /<link rel="modulepreload" crossorigin href="(\/assets\/index-[^"]+\.js)">/.exec(html)?.[1]
+      expect(entry).toBeDefined()
+      expect(html).not.toContain(`src="${entry}"`)
+      expect(html).toContain(`bootAfterFirstPaint`)
+      expect(html).toContain(`(${JSON.stringify(entry)})</script>`)
     })
   })
 })

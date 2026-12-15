@@ -1,7 +1,11 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "bun:test"
 import { Window } from "happy-dom"
+import { mkdtemp, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { pathToFileURL } from "node:url"
 import { installDomGlobals } from "../testing/dom-globals"
-import { APP_SPLASH_FADE_MS, dismissSplashWhenRootPaints } from "./app-splash"
+import { APP_SPLASH_FADE_MS, bootAfterFirstPaint, dismissSplashWhenRootPaints } from "./app-splash"
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -37,5 +41,58 @@ describe("dismissSplashWhenRootPaints", () => {
     dismissSplashWhenRootPaints("app-splash", "root")
     await wait(APP_SPLASH_FADE_MS + 20)
     expect(document.getElementById("app-splash")).toBeNull()
+  })
+})
+
+describe("bootAfterFirstPaint", () => {
+  let restoreDom = () => {}
+  let dir = ""
+  beforeAll(async () => {
+    restoreDom = installDomGlobals(new Window({ url: "https://app.test/" }))
+    dir = await mkdtemp(join(tmpdir(), "boot-after-paint-"))
+  })
+  afterAll(async () => {
+    restoreDom()
+    await rm(dir, { recursive: true, force: true })
+  })
+
+  const boots = () => Reflect.get(globalThis, "bootCount") ?? 0
+  async function entry(name: string) {
+    const file = join(dir, `${name}.mjs`)
+    await writeFile(file, "globalThis.bootCount = (globalThis.bootCount ?? 0) + 1\n")
+    return pathToFileURL(file).href
+  }
+
+  it("waits for a frame before it runs the entry", async () => {
+    const frames: FrameRequestCallback[] = []
+    const realFrame = globalThis.requestAnimationFrame
+    globalThis.requestAnimationFrame = (callback) => frames.push(callback)
+    try {
+      const src = await entry("frame")
+      const before = boots()
+      bootAfterFirstPaint(src)
+      await wait(20)
+      expect(boots()).toBe(before)
+      frames.forEach((callback) => callback(0))
+      await wait(20)
+      expect(boots()).toBe(before + 1)
+    } finally {
+      globalThis.requestAnimationFrame = realFrame
+    }
+  })
+
+  it("runs at once in a background tab, where frames never come", async () => {
+    const visibility = Object.getOwnPropertyDescriptor(document, "visibilityState")
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" })
+    try {
+      const src = await entry("hidden")
+      const before = boots()
+      bootAfterFirstPaint(src)
+      await wait(20)
+      expect(boots()).toBe(before + 1)
+    } finally {
+      if (visibility) Object.defineProperty(document, "visibilityState", visibility)
+      else Reflect.deleteProperty(document, "visibilityState")
+    }
   })
 })

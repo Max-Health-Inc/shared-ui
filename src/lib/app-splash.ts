@@ -22,3 +22,15 @@ export function dismissSplashWhenRootPaints(splashId: string, rootId: string, fa
   })
   observer.observe(root, { childList: true })
 }
+
+/** Runs the app's entry module once the browser has painted, so the splash shows before the bundle evaluates. */
+export function bootAfterFirstPaint(src: string): void {
+  const boot = () => {
+    void import(/* @vite-ignore */ src)
+  }
+  if (document.visibilityState === "hidden") {
+    boot()
+    return
+  }
+  requestAnimationFrame(() => setTimeout(boot))
+}
