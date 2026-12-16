@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test"
-import { bundleResources, conceptLabel, conceptName, extensionOf, extensionsOf, formatHumanName, formatHumanNames, humanNameText, isPractitionerReference, matchedResources, medicalRecordNumber, memberId, parseFhirReference, parseFhirUser, referenceId, relativeReference } from "./fhir-helpers"
+import { bundleResources, conceptLabel, conceptName, extensionOf, extensionsOf, formatHumanName, formatHumanNames, humanNameText, isPractitionerReference, matchedResources, medicalRecordNumber, memberId, observationValue, parseFhirReference, parseFhirUser, referenceId, relativeReference } from "./fhir-helpers"
 
 describe("humanNameText", () => {
   it("is undefined for no name or a name with nothing usable", () => {
@@ -300,5 +300,53 @@ describe("bundleResources / matchedResources", () => {
 
   it("keeps only the matches, treating an entry without a mode as one", () => {
     expect(matchedResources(page).map((r) => r.id)).toEqual(["p1", "p2"])
+  })
+})
+
+describe("observationValue", () => {
+  const loinc = (code: string, text?: string) => ({ coding: [{ system: "http://loinc.org", code }], ...(text ? { text } : {}) })
+  const pressure = (value: number) => ({ value, unit: "mm[Hg]" })
+
+  it("reads a quantity with its unit, comparator and a value of zero", () => {
+    expect(observationValue({ valueQuantity: { value: 5.4, unit: "%" } })).toBe("5.4 %")
+    expect(observationValue({ valueQuantity: { value: 0.1, comparator: "<", code: "mg/dL" } })).toBe("<0.1 mg/dL")
+    expect(observationValue({ valueQuantity: { value: 0 } })).toBe("0")
+  })
+
+  it("writes UCUM units the way people read them", () => {
+    expect(observationValue({ valueQuantity: { value: 98.6, unit: "[degF]" } })).toBe("98.6 °F")
+    expect(observationValue({ valueQuantity: { value: 37, code: "Cel" } })).toBe("37 °C")
+  })
+
+  it("reads the other value types", () => {
+    expect(observationValue({ valueString: "Not detected" })).toBe("Not detected")
+    expect(observationValue({ valueCodeableConcept: { text: "Never smoker" } })).toBe("Never smoker")
+    expect(observationValue({ valueBoolean: false })).toBe("false")
+    expect(observationValue({ valueInteger: 3 })).toBe("3")
+    expect(observationValue({ valueRange: { low: { value: 1 }, high: { value: 5, unit: "mg" } } })).toBe("1 – 5 mg")
+    expect(observationValue({ valueRatio: { numerator: { value: 1 }, denominator: { value: 128 } } })).toBe("1:128")
+  })
+
+  it("puts systolic before diastolic whatever order they came in", () => {
+    const component = [
+      { code: loinc("8462-4"), valueQuantity: pressure(80) },
+      { code: loinc("8480-6"), valueQuantity: pressure(120) },
+    ]
+    expect(observationValue({ component })).toBe("120/80 mmHg")
+  })
+
+  it("labels the parts of anything that is not a blood pressure", () => {
+    const component = [
+      { code: loinc("9269-2", "Total"), valueInteger: 15 },
+      { code: loinc("9268-4", "Motor"), valueInteger: 6 },
+      { code: loinc("9270-0", "Verbal") },
+    ]
+    expect(observationValue({ component })).toBe("Total 15 · Motor 6")
+    expect(observationValue({ component: [{ code: loinc("8480-6", "Systolic"), valueQuantity: pressure(120) }] })).toBe("Systolic 120 mmHg")
+  })
+
+  it("is undefined when nothing was measured", () => {
+    expect(observationValue(undefined)).toBeUndefined()
+    expect(observationValue({ valueQuantity: { unit: "kg" }, valueString: " ", component: [] })).toBeUndefined()
   })
 })
