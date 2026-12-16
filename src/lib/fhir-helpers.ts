@@ -149,6 +149,74 @@ export function conceptLabel(concept: unknown): string | undefined {
   return conceptName(concept) ?? firstAmongCodings(concept, (coding) => ("code" in coding ? coding.code : undefined))
 }
 
+function field(value: unknown, key: string): unknown {
+  return typeof value === "object" && value !== null ? Reflect.get(value, key) : undefined
+}
+
+const READABLE_UNITS: Readonly<Record<string, string>> = {
+  "mm[Hg]": "mmHg",
+  Cel: "°C",
+  "[degF]": "°F",
+  "[lb_av]": "lb",
+  "[oz_av]": "oz",
+  "[in_i]": "in",
+  "kg/m2": "kg/m²",
+}
+
+function quantityParts(quantity: unknown): { value: string; unit: string } | undefined {
+  const value = field(quantity, "value")
+  if (typeof value !== "number") return undefined
+  const unit = displayText(field(quantity, "unit")) ?? displayText(field(quantity, "code")) ?? ""
+  return { value: `${displayText(field(quantity, "comparator")) ?? ""}${String(value)}`, unit: READABLE_UNITS[unit] ?? unit }
+}
+
+function quantityText(quantity: unknown): string | undefined {
+  const parts = quantityParts(quantity)
+  return parts && `${parts.value} ${parts.unit}`.trim()
+}
+
+function joined(parts: readonly (string | undefined)[], separator: string): string | undefined {
+  return parts.every((text) => text !== undefined) ? parts.join(separator) : undefined
+}
+
+/** The value[x] of an Observation or one of its components. */
+function measuredValue(holder: unknown): string | undefined {
+  const range = field(holder, "valueRange")
+  const ratio = field(holder, "valueRatio")
+  const plain = field(holder, "valueBoolean") ?? field(holder, "valueInteger")
+  return quantityText(field(holder, "valueQuantity"))
+    ?? displayText(field(holder, "valueString"))
+    ?? conceptName(field(holder, "valueCodeableConcept"))
+    ?? (typeof plain === "boolean" || typeof plain === "number" ? String(plain) : undefined)
+    ?? joined([quantityText(field(range, "low")), quantityText(field(range, "high"))], " – ")
+    ?? joined([quantityText(field(ratio, "numerator")), quantityText(field(ratio, "denominator"))], ":")
+}
+
+const SYSTOLIC = "8480-6"
+const DIASTOLIC = "8462-4"
+
+function hasCode(concept: unknown, code: string): boolean {
+  const codings = field(concept, "coding")
+  return Array.isArray(codings) && codings.some((coding: unknown) => field(coding, "code") === code)
+}
+
+function bloodPressure(components: readonly unknown[]): string | undefined {
+  const [systolic, diastolic] = [SYSTOLIC, DIASTOLIC].map((code) =>
+    quantityParts(field(components.find((component) => hasCode(field(component, "code"), code)), "valueQuantity")))
+  return systolic && diastolic ? `${systolic.value}/${diastolic.value} ${systolic.unit}`.trim() : undefined
+}
+
+/** What an Observation found, as text: its value, a blood pressure as "120/80 mmHg", else each labelled component. */
+export function observationValue(observation: unknown): string | undefined {
+  const list = field(observation, "component")
+  const components: readonly unknown[] = Array.isArray(list) ? list : []
+  const labelled = components.flatMap((component) => {
+    const value = measuredValue(component)
+    return value === undefined ? [] : [[conceptName(field(component, "code")), value].filter(Boolean).join(" ")]
+  })
+  return measuredValue(observation) ?? bloodPressure(components) ?? (labelled.length ? labelled.join(" · ") : undefined)
+}
+
 export interface FhirIdentifier {
   use?: string
   type?: { coding?: { system?: string; code?: string }[]; text?: string }
