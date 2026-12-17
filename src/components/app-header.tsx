@@ -76,7 +76,7 @@ export function AppHeader({
   const mark = brand?.logoUrl ? (
     <img src={brand.logoUrl} alt={brand.name} className="h-5 sm:h-6 w-auto shrink-0" />
   ) : (
-    <Icon className="size-5 text-maxhealth shrink-0" />
+    <Icon className="size-5 text-main shrink-0" />
   )
   const heading = <p {...{ [HEADER_TRUNCATE_ATTR]: "" }} className="font-semibold truncate min-w-0 text-sm sm:text-base">{title}</p>
 
@@ -95,7 +95,7 @@ export function AppHeader({
             <a
               href={home}
               title={t("Go to the start page")}
-              className="flex items-center gap-2 min-w-0 rounded-sm transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maxhealth"
+              className="flex items-center gap-2 min-w-0 rounded-sm transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-main"
             >
               {mark}
               {heading}
