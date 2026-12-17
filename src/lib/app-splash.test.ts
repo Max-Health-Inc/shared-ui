@@ -57,6 +57,11 @@ describe("bootAfterFirstPaint", () => {
   })
 
   const boots = () => Reflect.get(globalThis, "bootCount") ?? 0
+  async function bootsReach(count: number) {
+    const deadline = Date.now() + 2000
+    while (boots() < count && Date.now() < deadline) await wait(5)
+    return boots()
+  }
   async function entry(name: string) {
     const file = join(dir, `${name}.mjs`)
     await writeFile(file, "globalThis.bootCount = (globalThis.bootCount ?? 0) + 1\n")
@@ -74,8 +79,7 @@ describe("bootAfterFirstPaint", () => {
       await wait(20)
       expect(boots()).toBe(before)
       frames.forEach((callback) => callback(0))
-      await wait(20)
-      expect(boots()).toBe(before + 1)
+      expect(await bootsReach(before + 1)).toBe(before + 1)
     } finally {
       globalThis.requestAnimationFrame = realFrame
     }
@@ -88,8 +92,7 @@ describe("bootAfterFirstPaint", () => {
       const src = await entry("hidden")
       const before = boots()
       bootAfterFirstPaint(src)
-      await wait(20)
-      expect(boots()).toBe(before + 1)
+      expect(await bootsReach(before + 1)).toBe(before + 1)
     } finally {
       if (visibility) Object.defineProperty(document, "visibilityState", visibility)
       else Reflect.deleteProperty(document, "visibilityState")
