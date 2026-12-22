@@ -3,7 +3,7 @@ import { formatPlanPrice, planCharge, type BillingInterval, type PricingPlan } f
 
 /** A discount on the first periods of the order: a typed code, or an offer that applies by itself when `code` is absent. */
 export interface RenewalPromotion {
-  code?: string
+  code?: string | undefined
   /** What each discounted period costs, for the whole order. */
   cents: number
   /** How many periods cost `cents`; null when every period does. */
@@ -12,8 +12,8 @@ export interface RenewalPromotion {
 
 /** How a subscriber cancels, in the product's words; the default names no product screen. */
 export interface RenewalOptions {
-  cancelHow?: string
-  promotion?: RenewalPromotion
+  cancelHow?: string | undefined
+  promotion?: RenewalPromotion | undefined
 }
 
 const RENEWAL: Record<BillingInterval, { single: string; seat: string }> = {

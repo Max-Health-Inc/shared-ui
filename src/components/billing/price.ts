@@ -4,12 +4,12 @@ export interface PricingPlan {
   id: string
   name: string
   monthlyCents: number
-  annualCents?: number | null
-  currency?: string
-  perSeat?: boolean
-  contact?: boolean
-  mostPopular?: boolean
-  description?: string
+  annualCents?: number | null | undefined
+  currency?: string | undefined
+  perSeat?: boolean | undefined
+  contact?: boolean | undefined
+  mostPopular?: boolean | undefined
+  description?: string | undefined
   features: readonly string[]
 }
 
