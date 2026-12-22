@@ -1,6 +1,6 @@
 "use client"
 
-import { type TFn } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 import { cn } from "../lib/utils"
 import { CopyButton } from "./copy-button"
 

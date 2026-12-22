@@ -4,7 +4,8 @@ import * as React from "react"
 import { cn, FIELD_TEXT } from "../lib/utils"
 import { ChevronsUpDown } from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "./popover"
-import { useUiText, type TFn } from "../lib/ui-text"
+import { useUiText } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 
 interface ComboboxOption {
   value: string

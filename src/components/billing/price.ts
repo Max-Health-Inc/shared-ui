@@ -1,4 +1,20 @@
-import type { BillingInterval, PricingPlan } from "./plan-card"
+export type BillingInterval = "month" | "year"
+
+export interface PricingPlan {
+  id: string
+  name: string
+  monthlyCents: number
+  annualCents?: number | null
+  currency?: string
+  perSeat?: boolean
+  contact?: boolean
+  mostPopular?: boolean
+  description?: string
+  features: readonly string[]
+}
+
+/** The longest promo code an order step takes, on the page and on the server that checks it. */
+export const PROMO_CODE_MAX_LENGTH = 64
 
 export function formatPlanPrice(cents: number, currency = "USD", locale?: string): string {
   const whole = cents % 100 === 0

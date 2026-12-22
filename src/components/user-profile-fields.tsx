@@ -2,7 +2,8 @@ import * as React from "react"
 import { Input } from "./input"
 import { Label } from "./label"
 import { cn } from "../lib/utils"
-import { useUiText, type TFn } from "../lib/ui-text"
+import { useUiText } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 
 /** Common user profile data shared across admin UI and patient portal */
 export interface UserProfileData {

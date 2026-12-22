@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { useUiText, type TFn } from "../../lib/ui-text"
+import { useUiText } from "../../lib/ui-text"
+import type { TFn } from "../../lib/interpolate"
 import { cn } from "../../lib/utils"
-import type { BillingInterval, PricingPlan } from "./plan-card"
+import type { BillingInterval, PricingPlan } from "./price"
 import { renewalTerms, type RenewalOptions } from "./renewal-terms"
 
 export interface RenewalConsentProps {
@@ -20,18 +21,20 @@ export interface RenewalConsentProps {
 /**
  * The renewal terms next to the control that buys the plan, and the member's express agreement to
  * them before it works. The control sits in a fieldset that is disabled and swallows clicks until then,
- * so a product's button or link is held either way.
+ * so a product's button or link is held either way. Changed terms (a code applied or removed) need agreeing to again.
  */
 export function RenewalConsent({ plan, interval = "month", locale, options, children, t: appT, className }: RenewalConsentProps) {
   const t = useUiText(appT)
-  const [agreed, setAgreed] = React.useState(false)
+  const terms = renewalTerms(plan, interval, t, locale, options)
+  const [agreedTo, setAgreedTo] = React.useState<string | null>(null)
+  const agreed = agreedTo === terms
   const id = React.useId()
 
   return (
     <div className={cn("w-full space-y-3", className)}>
-      <p data-renewal-terms className="text-xs text-muted-foreground">{renewalTerms(plan, interval, t, locale, options)}</p>
+      <p data-renewal-terms className="text-xs text-muted-foreground">{terms}</p>
       <label htmlFor={id} className="flex items-start gap-2 text-xs">
-        <input id={id} type="checkbox" className="mt-0.5 size-4 shrink-0" checked={agreed} onChange={(event) => { setAgreed(event.target.checked) }} />
+        <input id={id} type="checkbox" className="mt-0.5 size-4 shrink-0" checked={agreed} onChange={(event) => { setAgreedTo(event.target.checked ? terms : null) }} />
         <span>{t("I agree to these automatic renewal terms.")}</span>
       </label>
       <fieldset

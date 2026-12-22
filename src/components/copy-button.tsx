@@ -4,7 +4,8 @@ import * as React from "react"
 import { type VariantProps } from "class-variance-authority"
 import { Check, Copy } from "lucide-react"
 import { useCopyToClipboard } from "../hooks/use-copy-to-clipboard"
-import { useUiText, type TFn } from "../lib/ui-text"
+import { useUiText } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 import { Button, type buttonVariants } from "./button"
 
 export interface CopyButtonProps

@@ -7,14 +7,8 @@
  * the org's format guarantees for a missing key — so that inference is pinned here.
  */
 import { afterEach, describe, expect, it } from "bun:test"
-import {
-  getUiLanguage,
-  identityT,
-  interpolate,
-  setUiLanguage,
-  uiText,
-  type TFn,
-} from "./ui-text"
+import { getUiLanguage, setUiLanguage, uiText } from "./ui-text"
+import { identityT, interpolate, type TFn } from "./interpolate"
 import { UI_TEXT, UI_TEXT_LANGUAGES } from "./ui-text-catalog"
 
 afterEach(() => {

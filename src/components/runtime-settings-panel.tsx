@@ -8,7 +8,8 @@ import { Input } from "./input"
 import { Label } from "./label"
 import { Separator } from "./separator"
 import { Spinner } from "./spinner"
-import { useUiText, type TFn } from "../lib/ui-text"
+import { useUiText } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 
 export type RuntimeSettingSource = "database" | "environment" | "unset"
 

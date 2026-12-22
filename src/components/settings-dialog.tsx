@@ -3,7 +3,8 @@
 import * as React from "react"
 import { Settings } from "lucide-react"
 import { ScenePicker } from "./scene-picker"
-import { useUiText, type TFn } from "../lib/ui-text"
+import { useUiText } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 import { Button } from "./button"
 import {
   Dialog,

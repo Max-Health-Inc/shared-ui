@@ -3,7 +3,8 @@ import { MessageBanner } from "./message-banner"
 import { Spinner } from "./spinner"
 import { useServiceWorkerUpdate } from "../hooks/use-service-worker-update"
 import { cn } from "../lib/utils"
-import { useUiText, type TFn } from "../lib/ui-text"
+import { useUiText } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 
 export interface ServiceWorkerUpdatePromptProps {
   /**

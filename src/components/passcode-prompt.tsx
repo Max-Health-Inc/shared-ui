@@ -2,7 +2,8 @@ import { useState, type ReactNode } from "react"
 import { Lock } from "lucide-react"
 import { Button } from "./button"
 import { Input } from "./input"
-import { useUiText, type TFn } from "../lib/ui-text"
+import { useUiText } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 
 export interface PasscodePromptProps {
   /** What the protected thing is called, e.g. a share link's label. */

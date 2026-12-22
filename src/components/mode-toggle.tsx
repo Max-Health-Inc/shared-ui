@@ -3,7 +3,8 @@
 import { Monitor, Moon, Sun } from "lucide-react"
 import { useTheme } from "../hooks/use-theme"
 import { THEMES, type Theme } from "../lib/theme"
-import { useUiText, type TFn } from "../lib/ui-text"
+import { useUiText } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 import { Button } from "./button"
 import {
   DropdownMenu,
