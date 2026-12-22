@@ -3,7 +3,8 @@ import { LogIn, type LucideIcon } from "lucide-react"
 import { PendingButton } from "./pending-button"
 import { useBranding } from "../hooks/use-branding"
 import { usePendingAction, type PendingAction } from "../hooks/use-pending-action"
-import { useUiText, type TFn } from "../lib/ui-text"
+import { useUiText } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 import { cn } from "../lib/utils"
 
 export interface SignInLandingProps {

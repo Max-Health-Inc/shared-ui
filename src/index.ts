@@ -95,10 +95,8 @@ export {
   useUiText,
   useUiLanguage,
   uiText,
-  identityT,
-  interpolate,
-  type TFn,
 } from "./lib/ui-text"
+export { identityT, interpolate, type TFn } from "./lib/interpolate"
 export { UI_TEXT, UI_TEXT_LANGUAGES } from "./lib/ui-text-catalog"
 
 /*
@@ -186,15 +184,11 @@ export { CodeBlock, type CodeBlockProps } from "./components/code-block"
 export { CopyButton, type CopyButtonProps } from "./components/copy-button"
 export { HeaderLabel } from "./components/header-label"
 export { useHeaderCompact } from "./lib/header-compact"
-export { formatPlanPrice, planCharge } from "./components/billing/price"
-export { renewalTerms, renews, type RenewalOptions } from "./components/billing/renewal-terms"
+export { formatPlanPrice, planCharge, PROMO_CODE_MAX_LENGTH, type BillingInterval, type PricingPlan } from "./components/billing/price"
+export { renewalTerms, renews, type RenewalOptions, type RenewalPromotion } from "./components/billing/renewal-terms"
 export { RenewalConsent, type RenewalConsentProps } from "./components/billing/renewal-consent"
-export {
-  PlanCard,
-  type PlanCardProps,
-  type PricingPlan,
-  type BillingInterval,
-} from "./components/billing/plan-card"
+export { PromoCodeField, type PromoCodeFieldProps } from "./components/billing/promo-code-field"
+export { PlanCard, type PlanCardProps } from "./components/billing/plan-card"
 export { PricingGrid, type PricingGridProps } from "./components/billing/pricing-grid"
 export {
   useBillingRedirect,

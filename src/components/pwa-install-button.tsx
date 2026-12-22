@@ -3,7 +3,8 @@ import { Button } from "./button"
 import { HeaderLabel } from "./header-label"
 import { usePwaInstall, type UsePwaInstallReturn } from "../hooks/use-pwa-install"
 import { cn } from "../lib/utils"
-import { useUiText, type TFn } from "../lib/ui-text"
+import { useUiText } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 
 export interface PwaInstallButtonProps {
   /** Button label text (default: a translated "Install App") */

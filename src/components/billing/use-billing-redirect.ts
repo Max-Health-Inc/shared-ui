@@ -1,7 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { useUiText, type TFn } from "../../lib/ui-text"
+import { useUiText } from "../../lib/ui-text"
+import type { TFn } from "../../lib/interpolate"
 
 export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>
 

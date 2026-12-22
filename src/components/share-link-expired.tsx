@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { ShieldOff } from "lucide-react"
-import { useUiText, type TFn } from "../lib/ui-text"
+import { useUiText } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 
 export interface ShareLinkExpiredProps {
   /** What the link opened and why it stopped, e.g. "The sender set a time limit for access." */

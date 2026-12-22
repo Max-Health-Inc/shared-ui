@@ -2,7 +2,8 @@ import { ServerCrash, WifiOff, ShieldAlert, ShieldX, SearchX, AlertTriangle, Arr
 import type { ReactNode } from "react"
 import { Button } from "./button"
 import { cn } from "../lib/utils"
-import { useUiText, type TFn } from "../lib/ui-text"
+import { useUiText } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 import { serviceErrorVariant, type ServiceErrorVariant } from "../lib/service-error"
 
 export type { ServiceErrorVariant }

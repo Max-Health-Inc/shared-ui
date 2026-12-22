@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { useUiText, type TFn } from "../../lib/ui-text"
+import { useUiText } from "../../lib/ui-text"
+import type { TFn } from "../../lib/interpolate"
 import { cn } from "../../lib/utils"
-import { PlanCard, type BillingInterval, type PricingPlan } from "./plan-card"
+import { PlanCard } from "./plan-card"
+import type { BillingInterval, PricingPlan } from "./price"
 import type { RenewalOptions } from "./renewal-terms"
 
 export interface PricingGridProps {

@@ -2,24 +2,12 @@
 
 import { useSyncExternalStore } from "react"
 import { UI_TEXT, UI_TEXT_LANGUAGES } from "./ui-text-catalog"
+import { interpolate, type TFn } from "./interpolate"
 
 /**
  * This package's own strings, translated once in {@link UI_TEXT}. The active language is a small external
  * store set by `createAppI18n`, since react-i18next is only an optional peer; an app `t` still wins when it has a translation.
  */
-export type TFn = (key: string, vars?: Record<string, string | number>) => string
-
-/** Fill `{{var}}` placeholders; an unknown name is left visible rather than blanked. */
-export function interpolate(text: string, vars?: Record<string, string | number>): string {
-  if (!vars) return text
-  return text.replace(/\{\{(\w+)\}\}/g, (_, name: string) => {
-    const value = vars[name]
-    return value === undefined ? `{{${name}}}` : String(value)
-  })
-}
-
-/** Returns the key itself, interpolated — the English fallback. */
-export const identityT: TFn = (key, vars) => interpolate(key, vars)
 
 let language: string | undefined
 /** The column `language` maps to in every {@link UI_TEXT} row; -1 when English or unknown. */

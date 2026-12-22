@@ -1,6 +1,7 @@
 import { TriangleAlert } from "lucide-react"
 import { configuredDeploymentStage, isTestStage } from "../lib/smart-app-config"
-import { useUiText, type TFn } from "../lib/ui-text"
+import { useUiText } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 import { cn } from "../lib/utils"
 
 export interface TestEnvironmentBannerProps {

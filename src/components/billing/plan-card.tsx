@@ -2,28 +2,14 @@
 
 import * as React from "react"
 import { Check } from "lucide-react"
-import { useUiText, type TFn } from "../../lib/ui-text"
+import { useUiText } from "../../lib/ui-text"
+import type { TFn } from "../../lib/interpolate"
 import { cn } from "../../lib/utils"
 import { Badge } from "../badge"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "../card"
-import { formatPlanPrice, planCharge } from "./price"
+import { formatPlanPrice, planCharge, type BillingInterval, type PricingPlan } from "./price"
 import { RenewalConsent } from "./renewal-consent"
 import { renews, type RenewalOptions } from "./renewal-terms"
-
-export type BillingInterval = "month" | "year"
-
-export interface PricingPlan {
-  id: string
-  name: string
-  monthlyCents: number
-  annualCents?: number | null
-  currency?: string
-  perSeat?: boolean
-  contact?: boolean
-  mostPopular?: boolean
-  description?: string
-  features: readonly string[]
-}
 
 export interface PlanCardProps {
   plan: PricingPlan

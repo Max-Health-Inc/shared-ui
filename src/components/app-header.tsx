@@ -7,7 +7,8 @@ import { PwaInstallButton } from "./pwa-install-button"
 import { TestEnvironmentBanner } from "./test-environment-banner"
 import { appBaseUrl } from "../lib/smart-app-config"
 import { useBranding } from "../hooks/use-branding"
-import { useUiText, type TFn } from "../lib/ui-text"
+import { useUiText } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 import { cn } from "../lib/utils"
 
 export interface AppHeaderProps {

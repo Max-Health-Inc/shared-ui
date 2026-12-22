@@ -4,7 +4,8 @@ import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, ty
 import { ChevronDown, ChevronUp, GripVertical } from "lucide-react"
 import { clampToBounds, nudge, readPanelState, writePanelState, type PanelPosition, type PanelState } from "../lib/panel-position"
 import { browserStorage } from "../lib/browser-storage"
-import { useUiText, type TFn } from "../lib/ui-text"
+import { useUiText } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 import { cn } from "../lib/utils"
 
 export interface FloatingPanelProps {

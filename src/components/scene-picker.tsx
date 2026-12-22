@@ -1,7 +1,8 @@
 "use client"
 
 import { useScene, isScene, SCENES, type Scene } from "../hooks/use-scene"
-import { useUiText, type TFn } from "../lib/ui-text"
+import { useUiText } from "../lib/ui-text"
+import type { TFn } from "../lib/interpolate"
 import { cn } from "../lib/utils"
 import { Label } from "./label"
 import {

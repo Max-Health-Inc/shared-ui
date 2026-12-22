@@ -1,11 +1,13 @@
 import { describe, expect, it } from "bun:test"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { PlanCard, type PricingPlan } from "./plan-card"
-import { formatPlanPrice } from "./price"
+import { PlanCard } from "./plan-card"
+import { formatPlanPrice, type PricingPlan } from "./price"
 import { PricingGrid } from "./pricing-grid"
-import { renewalTerms } from "./renewal-terms"
-import { identityT } from "../../lib/ui-text"
+import { renewalTerms, type RenewalPromotion } from "./renewal-terms"
+import { RenewalConsent } from "./renewal-consent"
+import { PromoCodeField } from "./promo-code-field"
+import { identityT } from "../../lib/interpolate"
 import { readBillingReturn, withoutBillingReturn, requestRedirect, type FetchLike } from "./use-billing-redirect"
 import { UI_TEXT } from "../../lib/ui-text-catalog"
 
@@ -121,6 +123,74 @@ describe("automatic renewal terms", () => {
   })
 })
 
+describe("renewal terms with a promotion", () => {
+  const before = (text: string, first: string, second: string) => text.indexOf(first) >= 0 && text.indexOf(first) < text.indexOf(second)
+  const terms = (plan: PricingPlan, interval: "month" | "year", promotion: RenewalPromotion) =>
+    renewalTerms(plan, interval, identityT, "en-US", { promotion })
+
+  it("quote the discounted charge with the code first, then the price it renews at", () => {
+    const text = terms(LITE, "month", { code: "WELCOME", cents: 0, periods: 1 })
+    expect(text).toContain("WELCOME")
+    expect(before(text, "$0", "$9")).toBe(true)
+  })
+
+  it("count the discounted periods when there are several", () => {
+    const text = terms(PRO, "year", { code: "TWOYEARS", cents: 24500, periods: 2 })
+    expect(before(text, "$245", "$490")).toBe(true)
+  })
+
+  it("renew at the discounted charge when the discount never ends", () => {
+    const text = terms(LITE, "month", { code: "FOREVER", cents: 450, periods: null })
+    expect(text).toContain("FOREVER")
+    expect(text).toContain("$4.50")
+    expect(text).not.toContain("$9")
+  })
+
+  it("name no code for a promotion that applies by itself", () => {
+    const text = terms(LITE, "month", { cents: 720, periods: 3 })
+    expect(before(text, "$7.20", "$9")).toBe(true)
+    expect(text).not.toContain("code")
+  })
+
+  it("reach the consent next to the purchase control", () => {
+    const html = renderToStaticMarkup(createElement(RenewalConsent, {
+      plan: LITE,
+      locale: "en-US",
+      options: { promotion: { code: "WELCOME", cents: 0, periods: 1 } },
+      children: createElement("button", null, "Pay"),
+    }))
+    expect(html).toContain("WELCOME")
+    expect(html).toMatch(/<fieldset[^>]*disabled=""[^>]*>.*Pay/s)
+  })
+})
+
+describe("PromoCodeField", () => {
+  const field = (props: Parameters<typeof PromoCodeField>[0]) => renderToStaticMarkup(createElement(PromoCodeField, props))
+  const noop = () => undefined
+
+  it("offers an input and an Apply control that waits for a code", () => {
+    const html = field({ onApply: noop, onRemove: noop })
+    expect(html).toMatch(/<input[^>]*autoComplete="off"/)
+    expect(html).toMatch(/<button[^>]*disabled=""/)
+  })
+
+  it("shows the applied code with a way to remove it instead of the input", () => {
+    const html = field({ applied: "WELCOME", onApply: noop, onRemove: noop })
+    expect(html).toContain("WELCOME")
+    expect(html).not.toContain("<input")
+    expect(html).toContain("<button")
+    expect(html).not.toContain("disabled=\"\"")
+  })
+
+  it("announces a refusal", () => {
+    expect(field({ onApply: noop, onRemove: noop, error: "refused" })).toMatch(/role="alert"[^>]*>.*refused/s)
+  })
+
+  it("holds every control while a code is being checked", () => {
+    expect(field({ busy: true, onApply: noop, onRemove: noop })).toMatch(/<input[^>]*disabled=""/)
+  })
+})
+
 describe("PricingGrid", () => {
   const grid = (props: Parameters<typeof PricingGrid>[0]) => renderToStaticMarkup(createElement(PricingGrid, props))
 
@@ -197,7 +267,12 @@ describe("billing strings", () => {
     const keys = [
       "Free", "Most popular", "Current plan", "Contact us", "/ month", "/ year",
       "per seat / month", "per seat / year", "Monthly", "Yearly", "Billing period",
-      "Something went wrong. Please try again.",
+      "Something went wrong. Please try again.", "Promo code", "Apply", "Remove", "Checking...",
+      "After that: {{terms}}", "With code {{code}}, the first month costs {{price}}.",
+      "With code {{code}}, the first {{count}} months cost {{price}} each.", "With code {{code}}, the first year costs {{price}}.",
+      "With code {{code}}, the first {{count}} years cost {{price}} each.", "The first month costs {{price}}.",
+      "The first {{count}} months cost {{price}} each.", "The first year costs {{price}}.",
+      "The first {{count}} years cost {{price}} each.", "Code {{code}} applies to every payment.",
     ]
     for (const key of keys) expect(UI_TEXT[key], key).toBeDefined()
   })
