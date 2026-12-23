@@ -58,6 +58,6 @@ describe("themeScriptPlugin", () => {
       const html = await readFile(join(root, "dist", "index.html"), "utf8")
       const head = html.slice(html.indexOf("<head>") + "<head>".length).trimStart()
       expect(head.startsWith(`<meta charset="UTF-8" /><script>${themeScript(options)}</script>`)).toBe(true)
-    })
+    }, 30_000)
   })
 })

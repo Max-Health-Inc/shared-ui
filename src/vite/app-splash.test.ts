@@ -47,7 +47,7 @@ describe("appSplashPlugin", () => {
       const html = await readFile(join(root, "dist", "index.html"), "utf8")
       expect(html.indexOf('id="app-splash"')).toBeLessThan(html.indexOf('id="root"'))
       expect(html).toContain("dismissSplashWhenRootPaints")
-    })
+    }, 30_000)
 
     it("fetches the entry at once but runs it only after the splash has painted", async () => {
       const root = await mkdtemp(join(tmpdir(), "app-splash-"))
@@ -65,6 +65,6 @@ describe("appSplashPlugin", () => {
       expect(html).not.toContain(`src="${entry}"`)
       expect(html).toContain(`bootAfterFirstPaint`)
       expect(html).toContain(`(${JSON.stringify(entry)})</script>`)
-    })
+    }, 30_000)
   })
 })

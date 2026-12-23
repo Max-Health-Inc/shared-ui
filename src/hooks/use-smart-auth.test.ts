@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { authorizationRefusalOf, deepLinkOf, displayNameFromIdToken, restorableDeepLink, trustedRefusalUri } from "./use-smart-auth"
+import { authorizationRefusalOf, deepLinkOf, displayNameFromIdToken, isPractitionerFhirUser, restorableDeepLink, trustedRefusalUri } from "./use-smart-auth"
 
 /** Build an id_token whose payload is base64url, UNPADDED — the shape a real IdP emits. */
 function idTokenFor(payload: Record<string, unknown>): string {
@@ -27,6 +27,22 @@ describe("displayNameFromIdToken", () => {
     expect(displayNameFromIdToken(idTokenFor({ name: "   " }))).toBeUndefined()
     expect(displayNameFromIdToken(undefined)).toBeUndefined()
     expect(displayNameFromIdToken("not-a-jwt")).toBeUndefined()
+  })
+})
+
+describe("isPractitionerFhirUser", () => {
+  test("is true for a Practitioner or PractitionerRole, relative or absolute", () => {
+    expect(isPractitionerFhirUser("Practitioner/45")).toBe(true)
+    expect(isPractitionerFhirUser("https://fhir.example.org/Practitioner/45")).toBe(true)
+    expect(isPractitionerFhirUser("PractitionerRole/r1")).toBe(true)
+    expect(isPractitionerFhirUser(" https://fhir.example.org/Practitioner/45/_history/2/ ")).toBe(true)
+  })
+
+  test("is false for anyone else and for no claim", () => {
+    expect(isPractitionerFhirUser("Patient/1")).toBe(false)
+    expect(isPractitionerFhirUser("https://fhir.example.org/Person/1")).toBe(false)
+    expect(isPractitionerFhirUser("https://fhir.example.org/Patient/Practitioner")).toBe(false)
+    expect(isPractitionerFhirUser(undefined)).toBe(false)
   })
 })
 
