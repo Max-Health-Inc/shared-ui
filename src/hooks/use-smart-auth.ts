@@ -1,13 +1,18 @@
 import { decodeJwt, type JWTPayload } from "jose"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { onAuthError } from "../lib/auth-error"
-import { isPractitionerReference } from "../lib/fhir-helpers"
 import { silentSignIn as createSilentSignIn, type SessionProbe } from "../lib/silent-sign-in"
 import { configuredSessionProbe } from "../lib/smart-app-config"
 import { usePendingAction } from "./use-pending-action"
 import { useSessionRecheck } from "./use-session-recheck"
 
 const DEEPLINK_KEY = "__smart_deeplink__"
+const PRACTITIONER_FHIR_USER = /^(?:https?:\/\/\S+\/)?(?:Practitioner|PractitionerRole)\/[A-Za-z0-9.-]{1,64}(?:\/_history\/[A-Za-z0-9.-]{1,64})?$/
+
+/** Whether a SMART `fhirUser` names a clinician: a Practitioner or a PractitionerRole. */
+export function isPractitionerFhirUser(fhirUser: string | undefined): boolean {
+  return PRACTITIONER_FHIR_USER.test(fhirUser?.trim().replace(/\/+$/, "") ?? "")
+}
 const silentAttempt = createSilentSignIn("__smart_silent_attempted__")
 const SILENT_REFUSALS = new Set(["login_required", "interaction_required", "consent_required", "account_selection_required"])
 const isBrowser = (): boolean => typeof window !== "undefined"
@@ -369,7 +374,7 @@ export function useSmartAuth({
   const token = state === "authenticated" && smartAuth.getToken ? smartAuth.getToken() : null
   const patientId = token?.patient ?? undefined
   const fhirUser = token?.fhirUser ?? undefined
-  const isPractitioner = isPractitionerReference(fhirUser)
+  const isPractitioner = isPractitionerFhirUser(fhirUser)
   // Who is signed in: the app-resolved name (e.g. from fhirUser) when available, else the
   // id_token's OIDC claims. Many SMART tokens carry no name claim, so the resolver is the
   // reliable path and this is the fallback.

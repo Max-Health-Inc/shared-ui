@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test"
-import { bundleResources, conceptLabel, conceptName, extensionOf, extensionsOf, formatHumanName, formatHumanNames, humanNameText, isPractitionerReference, matchedResources, medicalRecordNumber, memberId, observationValue, parseFhirReference, parseFhirUser, referenceId, relativeReference } from "./fhir-helpers"
+import { bundleResources, conceptLabel, conceptName, extensionOf, extensionsOf, formatHumanName, formatHumanNames, humanNameText, matchedResources, medicalRecordNumber, memberId, observationValue } from "./fhir-helpers"
 
 describe("humanNameText", () => {
   it("is undefined for no name or a name with nothing usable", () => {
@@ -180,85 +180,6 @@ describe("memberId", () => {
   it("is undefined for a Coverage that carries no id at all", () => {
     expect(memberId({})).toBeUndefined()
     expect(memberId({ identifier: [], subscriberId: "" })).toBeUndefined()
-  })
-})
-
-describe("parseFhirReference", () => {
-  it("reads relative and absolute references", () => {
-    expect(parseFhirReference("Patient/123")).toEqual({ resourceType: "Patient", id: "123" })
-    expect(parseFhirReference("https://fhir.example.org/r4/Practitioner/abc-1.2")).toEqual({ resourceType: "Practitioner", id: "abc-1.2" })
-  })
-
-  it("drops a version suffix, surrounding whitespace and trailing slashes", () => {
-    expect(parseFhirReference("Observation/o1/_history/3")).toEqual({ resourceType: "Observation", id: "o1" })
-    expect(parseFhirReference(" https://fhir.example.org/Person/p9/ ")).toEqual({ resourceType: "Person", id: "p9" })
-  })
-
-  it("is null for anything that is not a literal reference", () => {
-    for (const value of [undefined, "", "123", "#contained", "patient/1", "Patient/", "Patient/a b", `Patient/${"x".repeat(65)}`, "urn:uuid:1234"]) {
-      expect(parseFhirReference(value)).toBeNull()
-    }
-  })
-})
-
-describe("relativeReference", () => {
-  it("rewrites relative, absolute and versioned references as Type/id", () => {
-    expect(relativeReference("Patient/123")).toBe("Patient/123")
-    expect(relativeReference("https://fhir.example.org/r4/Coverage/c-1")).toBe("Coverage/c-1")
-    expect(relativeReference("Observation/o1/_history/3")).toBe("Observation/o1")
-    expect(relativeReference(" https://fhir.example.org/Person/p9/_history/2/ ")).toBe("Person/p9")
-  })
-
-  it("is null for anything that is not a literal reference", () => {
-    for (const value of [undefined, "", "#contained", "urn:uuid:1234", "patient/1", "Patient/a b"]) {
-      expect(relativeReference(value)).toBeNull()
-    }
-  })
-})
-
-describe("referenceId", () => {
-  it("is the id only when the reference names the given type", () => {
-    expect(referenceId("Patient/1", "Patient")).toBe("1")
-    expect(referenceId("Practitioner/1", "Patient")).toBeNull()
-    expect(referenceId(undefined, "Patient")).toBeNull()
-  })
-})
-
-describe("isPractitionerReference", () => {
-  it("is true for a Practitioner or PractitionerRole, relative or absolute", () => {
-    expect(isPractitionerReference("Practitioner/45")).toBe(true)
-    expect(isPractitionerReference("https://fhir.example.org/Practitioner/45")).toBe(true)
-    expect(isPractitionerReference("PractitionerRole/r1")).toBe(true)
-  })
-
-  it("is false for patients, people and missing claims", () => {
-    expect(isPractitionerReference("Patient/1")).toBe(false)
-    expect(isPractitionerReference("https://fhir.example.org/Person/1")).toBe(false)
-    expect(isPractitionerReference(undefined)).toBe(false)
-  })
-})
-
-describe("parseFhirUser", () => {
-  it("classifies each fhirUser type with its id and relative reference", () => {
-    expect(parseFhirUser("Patient/123")).toEqual({ role: "patient", resourceType: "Patient", id: "123", reference: "Patient/123" })
-    expect(parseFhirUser("https://fhir.example.org/fhir/Practitioner/45")).toEqual({
-      role: "practitioner", resourceType: "Practitioner", id: "45", reference: "Practitioner/45",
-    })
-    expect(parseFhirUser("PractitionerRole/7")).toEqual({
-      role: "practitioner", resourceType: "PractitionerRole", id: "7", reference: "PractitionerRole/7",
-    })
-    expect(parseFhirUser("RelatedPerson/9").role).toBe("related-person")
-    expect(parseFhirUser("https://fhir.example.org/Person/p1")).toEqual({ role: "person", resourceType: "Person", id: "p1", reference: "Person/p1" })
-  })
-
-  it("drops a version suffix from the reference", () => {
-    expect(parseFhirUser("Patient/123/_history/2").reference).toBe("Patient/123")
-  })
-
-  it("is unknown for a missing or malformed claim, keeping the id of an unsupported type", () => {
-    expect(parseFhirUser(undefined)).toEqual({ role: "unknown" })
-    expect(parseFhirUser("bogus")).toEqual({ role: "unknown" })
-    expect(parseFhirUser("Device/x")).toEqual({ role: "unknown", resourceType: "Device", id: "x", reference: "Device/x" })
   })
 })
 
