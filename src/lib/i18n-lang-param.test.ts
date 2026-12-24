@@ -20,7 +20,7 @@ describe("createAppI18n and the ?lang= link", () => {
   afterEach(() => {
     visit("/")
     window.localStorage.clear()
-    document.cookie = "locale=; Max-Age=0; Path=/"
+    document.cookie = "locale=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/"
     setUiLanguage(undefined)
   })
 
