@@ -58,7 +58,7 @@ export { ConfirmProvider, useConfirm } from "./components/confirm-dialog"
 export { Form, FormField, FormError, FormActions } from "./components/form"
 export { useFormFieldControl } from "./components/form-field-context"
 export { AppSplash, AppSplashGate, LoaderOverlay, PageLoader, SplashHold, type AppSplashIcon, type AppSplashProps, type AppSplashGateProps } from "./components/loader"
-export { useSplashHold } from "./hooks/use-splash-hold"
+export { useSplashHold, type SplashHoldOptions } from "./hooks/use-splash-hold"
 export { NativeSelect, type NativeSelectProps } from "./components/native-select"
 
 // Utilities
@@ -67,7 +67,7 @@ export { streamDownload, pumpToPort, prefersBlobDownload, type StreamDownloadOpt
 export { createTabHold, type TabHold, type TabHeld, type TabHoldOptions, type TabHoldWrite } from "./lib/tab-hold"
 export { createSmartAppConfig, createSmartAuth, buildFhirBaseUrl, buildAppStoreUrl, appBaseUrl, setAppBasePath, configuredAccountUrl, setAccountUrl, configuredDeploymentStage, setDeploymentStage, configuredSessionProbe, setSessionProbeUrl, isTestStage, type SmartAppConfig, type SmartAppEnv } from "./lib/smart-app-config"
 export { CHART_COLORS } from "./lib/chart-colors"
-export { mountApp, type MountAppOptions } from "./lib/mount-app"
+export { hasPrerender, mountApp, type MountAppOptions } from "./lib/mount-app"
 export { installStaleChunkReload, type StaleChunkReloadOptions } from "./lib/stale-chunk-reload"
 
 // FHIR helpers
