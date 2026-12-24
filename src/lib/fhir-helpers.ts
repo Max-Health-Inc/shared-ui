@@ -191,3 +191,42 @@ export function memberId(coverage: FhirCoverageIds): string | undefined {
     ?? displayText(coverage.subscriberId)
     ?? displayText(identifiers.find(isCurrent)?.value)
 }
+
+const COVERAGE_CLASS_SYSTEM = "http://terminology.hl7.org/CodeSystem/coverage-class"
+
+export interface FhirCoverageClass {
+  type?: { coding?: readonly { system?: string; code?: string }[] }
+  value?: string
+  name?: string
+}
+
+export interface FhirCoverageParts {
+  class?: readonly FhirCoverageClass[]
+  payor?: readonly { reference?: string; display?: string; identifier?: { value?: string } }[]
+  contained?: readonly { id?: string; name?: string }[]
+}
+
+/** The Coverage class of this coverage-class code (`group`, `plan`, `rxbin`, ...); a coding without a system counts. */
+export function coverageClass(coverage: FhirCoverageParts, code: string): FhirCoverageClass | undefined {
+  return coverage.class?.find((entry) =>
+    entry.type?.coding?.some((coding) => coding.code === code && (coding.system === undefined || coding.system === COVERAGE_CLASS_SYSTEM)),
+  )
+}
+
+/** That class's name, else its value. */
+export function coverageClassName(coverage: FhirCoverageParts, code: string): string | undefined {
+  const entry = coverageClass(coverage, code)
+  return displayText(entry?.name) ?? displayText(entry?.value)
+}
+
+/** The first payor's display, else the contained resource it points at by name, else its identifier. */
+export function payerName(coverage: FhirCoverageParts): string | undefined {
+  for (const payor of coverage.payor ?? []) {
+    const contained = payor.reference?.startsWith("#")
+      ? coverage.contained?.find((resource) => `#${resource.id ?? ""}` === payor.reference)
+      : undefined
+    const name = displayText(payor.display) ?? displayText(contained?.name) ?? displayText(payor.identifier?.value)
+    if (name) return name
+  }
+  return undefined
+}

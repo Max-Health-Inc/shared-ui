@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test"
-import { bundleResources, conceptLabel, conceptName, extensionOf, extensionsOf, formatHumanName, formatHumanNames, humanNameText, matchedResources, medicalRecordNumber, memberId, observationValue } from "./fhir-helpers"
+import { bundleResources, conceptLabel, conceptName, coverageClass, coverageClassName, extensionOf, extensionsOf, formatHumanName, formatHumanNames, humanNameText, matchedResources, medicalRecordNumber, memberId, observationValue, payerName } from "./fhir-helpers"
 
 describe("humanNameText", () => {
   it("is undefined for no name or a name with nothing usable", () => {
@@ -269,5 +269,40 @@ describe("observationValue", () => {
   it("is undefined when nothing was measured", () => {
     expect(observationValue(undefined)).toBeUndefined()
     expect(observationValue({ valueQuantity: { unit: "kg" }, valueString: " ", component: [] })).toBeUndefined()
+  })
+})
+
+describe("coverage classes", () => {
+  const classSystem = "http://terminology.hl7.org/CodeSystem/coverage-class"
+  const coverage = {
+    class: [
+      { type: { coding: [{ system: classSystem, code: "plan" }] }, value: "P-1", name: "Gold PPO" },
+      { type: { coding: [{ code: "group" }] }, value: "G-42" },
+      { type: { coding: [{ system: "https://example.org/other", code: "rxbin" }] }, value: "610014" },
+    ],
+  }
+
+  it("finds a class by its coverage-class code, with or without a system", () => {
+    expect(coverageClass(coverage, "plan")?.value).toBe("P-1")
+    expect(coverageClass(coverage, "group")?.value).toBe("G-42")
+    expect(coverageClass(coverage, "rxbin")).toBeUndefined()
+  })
+
+  it("names a class by its name, else its value", () => {
+    expect(coverageClassName(coverage, "plan")).toBe("Gold PPO")
+    expect(coverageClassName(coverage, "group")).toBe("G-42")
+    expect(coverageClassName({}, "group")).toBeUndefined()
+  })
+})
+
+describe("payerName", () => {
+  it("prefers the payor's display", () => {
+    expect(payerName({ payor: [{ reference: "Organization/1", display: "Acme Health" }] })).toBe("Acme Health")
+  })
+
+  it("names a contained payor, else falls back to its identifier", () => {
+    expect(payerName({ payor: [{ reference: "#payer" }], contained: [{ id: "payer", name: "CMS" }] })).toBe("CMS")
+    expect(payerName({ payor: [{ identifier: { value: "PAYER-9" } }] })).toBe("PAYER-9")
+    expect(payerName({ payor: [{ reference: "Organization/1" }] })).toBeUndefined()
   })
 })

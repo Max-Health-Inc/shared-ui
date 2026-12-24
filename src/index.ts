@@ -70,7 +70,7 @@ export { mountApp, type MountAppOptions } from "./lib/mount-app"
 export { installStaleChunkReload, type StaleChunkReloadOptions } from "./lib/stale-chunk-reload"
 
 // FHIR helpers
-export { bundleResources, conceptLabel, conceptName, extensionOf, extensionsOf, formatHumanName, formatHumanNames, humanNameText, matchedResources, medicalRecordNumber, memberId, observationValue, type FhirBundleEntries, type FhirCoverageIds, type FhirExtensionLike, type FhirHumanName, type FhirIdentifier } from "./lib/fhir-helpers"
+export { bundleResources, conceptLabel, conceptName, coverageClass, coverageClassName, extensionOf, extensionsOf, formatHumanName, formatHumanNames, humanNameText, matchedResources, medicalRecordNumber, memberId, observationValue, payerName, type FhirBundleEntries, type FhirCoverageClass, type FhirCoverageIds, type FhirCoverageParts, type FhirExtensionLike, type FhirHumanName, type FhirIdentifier } from "./lib/fhir-helpers"
 
 export {
   formatDate,
