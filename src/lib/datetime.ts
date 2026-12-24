@@ -1,4 +1,4 @@
-import { getUiLanguage } from "./ui-text"
+import { getUiLanguage } from "./ui-language"
 
 export type DateInput = string | number | Date | null | undefined
 

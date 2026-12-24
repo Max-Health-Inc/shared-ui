@@ -10,7 +10,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "./dropdown-menu"
-import { LOCALE_NAMES } from "../lib/i18n"
+import { LOCALE_NAMES, switchLanguage } from "../lib/i18n"
 import { useUiText } from "../lib/ui-text"
 
 export interface LanguageSwitcherProps {
@@ -29,7 +29,7 @@ function isoCode(lng: string | undefined): string {
  * (e.g. "EN"); opening it lists the supported languages (ISO code + full name,
  * active one checked). Supported languages come from the active instance
  * (`i18n.options.supportedLngs`, minus the `'cimode'` pseudo-language); selecting
- * one calls `i18n.changeLanguage`.
+ * one calls {@link switchLanguage}, which also keeps the choice in the page's `?lang=`.
  */
 function LanguageSwitcher({ className }: LanguageSwitcherProps) {
   const { i18n } = useTranslation()
@@ -62,7 +62,7 @@ function LanguageSwitcher({ className }: LanguageSwitcherProps) {
         {languages.map((lng) => (
           <DropdownMenuItem
             key={lng}
-            onSelect={() => void i18n.changeLanguage(lng)}
+            onSelect={() => void switchLanguage(i18n, lng)}
             className="gap-2"
           >
             <span className="w-6 font-medium">{isoCode(lng)}</span>

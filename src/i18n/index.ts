@@ -10,8 +10,10 @@ export {
   getSupportedLanguages,
   isTranslationMetaKey,
   plural,
+  switchLanguage,
   useTFn,
   LOCALE_NAMES,
+  LOCALE_QUERY_PARAM,
   TRANSLATION_META_KEYS,
   type CreateAppI18nOptions,
 } from "../lib/i18n"

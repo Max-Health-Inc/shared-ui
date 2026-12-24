@@ -3,43 +3,16 @@
 import { useSyncExternalStore } from "react"
 import { UI_TEXT, UI_TEXT_LANGUAGES } from "./ui-text-catalog"
 import { interpolate, type TFn } from "./interpolate"
+import { getUiLanguage, subscribeUiLanguage } from "./ui-language"
 
 /**
  * This package's own strings, translated once in {@link UI_TEXT}. The active language is a small external
  * store set by `createAppI18n`, since react-i18next is only an optional peer; an app `t` still wins when it has a translation.
  */
 
-let language: string | undefined
-/** The column `language` maps to in every {@link UI_TEXT} row; -1 when English or unknown. */
-let column = -1
-const listeners = new Set<() => void>()
-
-/** Language for this package's strings; `de-AT` reads the `de` column, `undefined` means English. */
-export function setUiLanguage(next: string | undefined): void {
-  if (next === language) return
-  language = next
-  const base = next?.split("-")[0]
-  column = base === undefined ? -1 : UI_TEXT_LANGUAGES.indexOf(base)
-  for (const listener of listeners) listener()
-}
-
-/** The language this package's strings currently resolve in. */
-export function getUiLanguage(): string | undefined {
-  return language
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => {
-    listeners.delete(listener)
-  }
-}
-
-function snapshot(): string | undefined {
-  return language
-}
-
 function fromCatalog(key: string): string | undefined {
+  const base = getUiLanguage()?.split("-")[0]
+  const column = base === undefined ? -1 : UI_TEXT_LANGUAGES.indexOf(base)
   if (column < 0) return undefined
   return UI_TEXT[key]?.[column]
 }
@@ -49,7 +22,7 @@ export const uiText: TFn = (key, vars) => interpolate(fromCatalog(key) ?? key, v
 
 /** Resolve this package's strings and re-render on a language change; `override` wins when it returns more than the key. */
 export function useUiText(override?: TFn): TFn {
-  useSyncExternalStore(subscribe, snapshot, snapshot)
+  useSyncExternalStore(subscribeUiLanguage, getUiLanguage, getUiLanguage)
 
   return (key, vars) => {
     if (override) {
@@ -61,5 +34,5 @@ export function useUiText(override?: TFn): TFn {
 }
 
 export function useUiLanguage(): string | undefined {
-  return useSyncExternalStore(subscribe, snapshot, snapshot)
+  return useSyncExternalStore(subscribeUiLanguage, getUiLanguage, getUiLanguage)
 }

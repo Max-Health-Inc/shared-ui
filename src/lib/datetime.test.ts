@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "bun:test"
 import { formatDate, formatDateTime, formatMonth, formatRelativeTime, formatTime, parseFhirDate } from "./datetime"
-import { setUiLanguage } from "./ui-text"
+import { setUiLanguage } from "./ui-language"
 
 afterEach(() => setUiLanguage(undefined))
 

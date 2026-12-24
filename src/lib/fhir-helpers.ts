@@ -1,3 +1,5 @@
+import { displayLocale, formatDate, type DateFormatOptions } from "./datetime"
+
 export interface FhirExtensionLike {
   url: string
 }
@@ -121,6 +123,73 @@ function joined(parts: readonly (string | undefined)[], separator: string): stri
   return parts.every((text) => text !== undefined) ? parts.join(separator) : undefined
 }
 
+function rangeText(range: unknown): string | undefined {
+  const low = quantityText(field(range, "low"))
+  const high = quantityText(field(range, "high"))
+  if (low && high) return `${low} – ${high}`
+  return low ? `≥ ${low}` : high && `≤ ${high}`
+}
+
+function ratioText(ratio: unknown): string | undefined {
+  return joined([quantityText(field(ratio, "numerator")), quantityText(field(ratio, "denominator"))], ":")
+}
+
+export interface FhirQuantity {
+  value?: number
+  comparator?: string
+  unit?: string
+  code?: string
+}
+
+export interface FhirRange {
+  low?: FhirQuantity
+  high?: FhirQuantity
+}
+
+export interface FhirRatio {
+  numerator?: FhirQuantity
+  denominator?: FhirQuantity
+}
+
+export interface FhirMoney {
+  value?: number
+  currency?: string
+}
+
+export interface FhirPeriod {
+  start?: string
+  end?: string
+}
+
+export function formatQuantity(quantity: FhirQuantity | undefined): string | undefined {
+  return quantityText(quantity)
+}
+
+export function formatRange(range: FhirRange | undefined): string | undefined {
+  return rangeText(range)
+}
+
+export function formatRatio(ratio: FhirRatio | undefined): string | undefined {
+  return ratioText(ratio)
+}
+
+export function formatMoney(money: FhirMoney | undefined, locale: string = displayLocale()): string | undefined {
+  if (typeof money?.value !== "number") return undefined
+  const currency = money.currency ?? "USD"
+  try {
+    return new Intl.NumberFormat(locale, { style: "currency", currency }).format(money.value)
+  } catch {
+    return `${money.value.toFixed(2)} ${currency}`
+  }
+}
+
+export function formatPeriod(period: FhirPeriod | undefined, options?: DateFormatOptions): string | undefined {
+  const start = formatDate(period?.start, options)
+  const end = formatDate(period?.end, options)
+  if (!start && !end) return undefined
+  return start === end ? start : `${start} – ${end}`.trim()
+}
+
 /** The value[x] of an Observation or one of its components. */
 function measuredValue(holder: unknown): string | undefined {
   const range = field(holder, "valueRange")
@@ -130,8 +199,8 @@ function measuredValue(holder: unknown): string | undefined {
     ?? displayText(field(holder, "valueString"))
     ?? conceptName(field(holder, "valueCodeableConcept"))
     ?? (typeof plain === "boolean" || typeof plain === "number" ? String(plain) : undefined)
-    ?? joined([quantityText(field(range, "low")), quantityText(field(range, "high"))], " – ")
-    ?? joined([quantityText(field(ratio, "numerator")), quantityText(field(ratio, "denominator"))], ":")
+    ?? rangeText(range)
+    ?? ratioText(ratio)
 }
 
 const SYSTOLIC = "8480-6"
