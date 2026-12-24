@@ -1,9 +1,9 @@
-import type { ComponentType } from "react"
+import type { AppSplashIcon } from "../components/loader"
 import type { Plugin } from "vite"
 
 export interface AppSplashOptions {
   /** The app's icon: a component such as a lucide icon, or ready SVG markup. */
-  icon: ComponentType<{ "aria-hidden"?: "true" }> | string
+  icon: AppSplashIcon | string
   /** Announced to screen readers while the app loads. */
   label?: string
   /** The element the app mounts into; the splash leaves once it has content. */

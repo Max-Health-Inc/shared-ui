@@ -57,7 +57,8 @@ export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor } from "./compon
 export { ConfirmProvider, useConfirm } from "./components/confirm-dialog"
 export { Form, FormField, FormError, FormActions } from "./components/form"
 export { useFormFieldControl } from "./components/form-field-context"
-export { LoaderOverlay, PageLoader } from "./components/loader"
+export { AppSplash, AppSplashGate, LoaderOverlay, PageLoader, SplashHold, type AppSplashIcon, type AppSplashProps, type AppSplashGateProps } from "./components/loader"
+export { useSplashHold } from "./hooks/use-splash-hold"
 export { NativeSelect, type NativeSelectProps } from "./components/native-select"
 
 // Utilities
