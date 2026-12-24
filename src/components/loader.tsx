@@ -49,23 +49,27 @@ function AppSplash({ icon: Icon, label, visible = true }: AppSplashProps) {
 
 interface AppSplashGateProps extends Omit<AppSplashProps, "visible"> {
   children: React.ReactNode
+  /** The root holds prerendered markup to hydrate: the splash stays down until a view holds it, so the page never hides. */
+  prerendered?: boolean
 }
 
 /**
  * Renders the app under its splash until no view holds it any more ({@link useSplashHold}, {@link SplashHold},
  * a mounted {@link PageLoader}). Takes over from the `index.html` splash without a jump, and lifts once.
  */
-function AppSplashGate({ children, ...splash }: AppSplashGateProps) {
+function AppSplashGate({ children, prerendered = false, ...splash }: AppSplashGateProps) {
   const holds = React.useRef(new Set<symbol>())
+  const [covered, setCovered] = React.useState(!prerendered)
   const [done, setDone] = React.useState(false)
   const settle = React.useCallback(() => {
     queueMicrotask(() => {
       if (holds.current.size === 0) setDone(true)
     })
   }, [])
-  const hold = React.useCallback<SplashHoldFn>(() => {
+  const hold = React.useCallback<SplashHoldFn>((quiet) => {
     const id = Symbol("splash-hold")
     holds.current.add(id)
+    if (!quiet) setCovered(true)
     return () => {
       holds.current.delete(id)
       settle()
@@ -75,7 +79,7 @@ function AppSplashGate({ children, ...splash }: AppSplashGateProps) {
   return (
     <SplashHoldContext.Provider value={done ? null : hold}>
       {children}
-      <AppSplash {...splash} visible={!done} />
+      {covered && <AppSplash {...splash} visible={!done} />}
     </SplashHoldContext.Provider>
   )
 }

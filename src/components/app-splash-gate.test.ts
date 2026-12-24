@@ -21,20 +21,24 @@ const Icon = () => createElement("svg")
 let root: Root | undefined
 let container: HTMLElement
 
-function Loading({ pending }: { pending: boolean }) {
-  useSplashHold(pending)
+function Loading({ pending, quiet = false }: { pending: boolean; quiet?: boolean }) {
+  useSplashHold(pending, { quiet })
   return null
 }
 
-async function render(children: ReactNode) {
+async function render(children: ReactNode, prerendered = false) {
   await act(async () => {
     if (!root) {
       container = document.createElement("div")
       document.body.appendChild(container)
       root = createRoot(container)
     }
-    root.render(createElement(AppSplashGate, { icon: Icon, label: "Loading" }, children))
+    root.render(createElement(AppSplashGate, { icon: Icon, label: "Loading", prerendered }, children))
   })
+}
+
+function splashDrawn(): boolean {
+  return container.querySelector("[data-slot=app-splash]") !== null
 }
 
 function splashUp(): boolean {
@@ -78,5 +82,27 @@ describe("AppSplashGate", () => {
     await render(createElement(Loading, { pending: false }))
     await render(createElement(Loading, { pending: true }))
     expect(splashUp()).toBe(false)
+  })
+
+  describe("over a prerendered page", () => {
+    it("draws no splash while a quiet hold waits, so the page stays on screen", async () => {
+      await render(createElement(Loading, { pending: true, quiet: true }), true)
+      expect(splashDrawn()).toBe(false)
+    })
+
+    it("puts the splash up when the app turns out to need loading, and lifts it once that is done", async () => {
+      await render(createElement(Loading, { key: "session", pending: true, quiet: true }), true)
+      await render(createElement(Loading, { key: "app", pending: true }), true)
+      expect(splashUp()).toBe(true)
+      await render(createElement(Loading, { key: "app", pending: false }), true)
+      expect(splashUp()).toBe(false)
+    })
+
+    it("lifts for good once the quiet hold is released, so later loading never covers the page", async () => {
+      await render(createElement(Loading, { key: "session", pending: true, quiet: true }), true)
+      await render(createElement(Loading, { key: "session", pending: false, quiet: true }), true)
+      await render(createElement(Loading, { key: "later", pending: true }), true)
+      expect(splashDrawn()).toBe(false)
+    })
   })
 })
