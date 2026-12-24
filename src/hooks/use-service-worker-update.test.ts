@@ -89,10 +89,11 @@ beforeEach(() => {
   })
 
   reloadCalls = 0
-  Object.defineProperty(window.location, "reload", {
+  const page = window
+  Object.defineProperty(page.location, "reload", {
     configurable: true,
     value: () => {
-      reloadCalls++
+      if (page === window) reloadCalls++
     },
   })
 
@@ -295,6 +296,19 @@ describe("useServiceWorkerUpdate", () => {
     })
 
     expect(captured.current?.updateAvailable).toBe(false)
+  })
+
+  it("does not prompt when the first worker claims the page, but does for a later takeover", async () => {
+    container.controller = null
+    const captured = renderHook()
+    await act(settleLoadCheck)
+
+    container.controller = {}
+    act(() => container.emit("controllerchange"))
+    expect(captured.current!.updateAvailable).toBe(false)
+
+    act(() => container.emit("controllerchange"))
+    expect(captured.current!.updateAvailable).toBe(true)
   })
 
   it("is inert when disabled (never registers)", async () => {
