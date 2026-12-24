@@ -11,13 +11,16 @@
  */
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { APP_SPLASH_FADE_MS, APP_SPLASH_ID, bootAfterFirstPaint, dismissSplashWhenRootPaints } from "../lib/app-splash.js"
-
-const STYLE = `#${APP_SPLASH_ID}{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;pointer-events:none;color:var(--foreground,currentColor);transition:opacity ${APP_SPLASH_FADE_MS}ms ease-out}
-#${APP_SPLASH_ID}[data-leaving]{opacity:0}
-#${APP_SPLASH_ID}>svg{width:4rem;height:4rem;opacity:.9;animation:app-splash-float 2.4s ease-in-out infinite alternate}
-@keyframes app-splash-float{from{transform:translateY(5px)}to{transform:translateY(-7px)}}
-@media (prefers-reduced-motion:reduce){#${APP_SPLASH_ID}>svg{animation:none}}`
+import {
+  APP_SPLASH_CLASS,
+  APP_SPLASH_FADE_MS,
+  APP_SPLASH_FLOAT,
+  APP_SPLASH_ID,
+  APP_SPLASH_STYLE,
+  alignSplashFloat,
+  bootAfterFirstPaint,
+  dismissSplashWhenRootPaints,
+} from "../lib/app-splash.js"
 
 const ENTRY_SCRIPT = /<script\b([^>]*)\bsrc="([^"]+)"([^>]*)><\/script>/g
 
@@ -40,7 +43,11 @@ function deferEntryScripts(html, entries) {
  */
 export function appSplashPlugin({ icon, label = "Loading", rootId = "root" }) {
   const svg = typeof icon === "string" ? icon : renderToStaticMarkup(createElement(icon, { "aria-hidden": "true" }))
-  const script = `(${dismissSplashWhenRootPaints.toString()})(${JSON.stringify(APP_SPLASH_ID)},${JSON.stringify(rootId)},${APP_SPLASH_FADE_MS})`
+  const id = JSON.stringify(APP_SPLASH_ID)
+  const script = [
+    `(${alignSplashFloat.toString()})(document.getElementById(${id}),${JSON.stringify(APP_SPLASH_FLOAT)})`,
+    `(${dismissSplashWhenRootPaints.toString()})(${id},${JSON.stringify(rootId)},${APP_SPLASH_FADE_MS})`,
+  ].join(";")
 
   return {
     name: "maxhealth-app-splash",
@@ -48,8 +55,8 @@ export function appSplashPlugin({ icon, label = "Loading", rootId = "root" }) {
       order: "post",
       handler: (html, ctx) => {
         const tags = [
-          { tag: "style", children: STYLE, injectTo: "head" },
-          { tag: "div", attrs: { id: APP_SPLASH_ID, role: "status", "aria-label": label }, children: svg, injectTo: "body-prepend" },
+          { tag: "style", children: APP_SPLASH_STYLE, injectTo: "head" },
+          { tag: "div", attrs: { id: APP_SPLASH_ID, class: APP_SPLASH_CLASS, role: "status", "aria-label": label }, children: svg, injectTo: "body-prepend" },
           { tag: "script", children: script, injectTo: "body" },
         ]
         if (!ctx.bundle) return tags
