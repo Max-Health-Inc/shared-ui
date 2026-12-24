@@ -89,13 +89,8 @@ export {
 // This package's own strings and how they resolve. `setUiLanguage` is called for
 // you by `createAppI18n` (see the `/i18n` subpath); it is exported for an app
 // that wires i18n by hand.
-export {
-  setUiLanguage,
-  getUiLanguage,
-  useUiText,
-  useUiLanguage,
-  uiText,
-} from "./lib/ui-text"
+export { setUiLanguage, getUiLanguage } from "./lib/ui-language"
+export { useUiText, useUiLanguage, uiText } from "./lib/ui-text"
 export { identityT, interpolate, type TFn } from "./lib/interpolate"
 export { UI_TEXT, UI_TEXT_LANGUAGES } from "./lib/ui-text-catalog"
 

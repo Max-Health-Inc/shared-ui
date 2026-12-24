@@ -2,34 +2,26 @@ import { useCallback } from "react"
 import i18next, { type i18n as I18nInstance } from "i18next"
 import { initReactI18next, useTranslation } from "react-i18next"
 import LanguageDetector from "i18next-browser-languagedetector"
-import { setUiLanguage } from "./ui-text"
+import { setUiLanguage } from "./ui-language"
 import type { TFn } from "./interpolate"
 
 export interface CreateAppI18nOptions {
   /** Language returned when a key has no translation for the active language. Defaults to `'en'`. */
   fallbackLng?: string
-  /** Enable browser language detection (localStorage → cookie, when `cookie` is set → navigator → htmlTag). Defaults to `true`; pass `false` to disable. */
+  /** Enable browser language detection (`?lang=` → localStorage → navigator → htmlTag). Defaults to `true`; pass `false` to disable. */
   detect?: boolean
   /** Enable verbose i18next logging. Defaults to `false`. */
   debug?: boolean
-  /**
-   * Mirror the active language (primary subtag) into a cookie, so server-rendered output follows a switch.
-   * Off unless set; `name` defaults to `"locale"`.
-   */
-  cookie?: { name?: string }
 }
 
-const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365
+export const LOCALE_QUERY_PARAM = "lang"
 
-function primarySubtag(lng: string): string {
-  return lng.split(/[-_]/)[0]?.toLowerCase() ?? ""
-}
-
-function writeLocaleCookie(name: string, lng: string): void {
-  const language = primarySubtag(lng)
-  if (typeof document === "undefined" || language === "" || language === "cimode") return
-  const secure = document.location.protocol === "https:" ? "; Secure" : ""
-  document.cookie = `${name}=${language}; Path=/; Max-Age=${String(ONE_YEAR_SECONDS)}; SameSite=Lax${secure}`
+export async function switchLanguage(instance: I18nInstance, lng: string): Promise<void> {
+  await instance.changeLanguage(lng)
+  if (typeof window === "undefined") return
+  const url = new URL(window.location.href)
+  url.searchParams.set(LOCALE_QUERY_PARAM, lng)
+  window.history.replaceState(window.history.state, "", url)
 }
 
 /**
@@ -80,7 +72,6 @@ export function createAppI18n(
   opts?: CreateAppI18nOptions,
 ): I18nInstance {
   const languages = storedLanguages(translations)
-  const cookieName = opts?.cookie === undefined ? undefined : (opts.cookie.name ?? "locale")
 
   const resources: Record<string, { translation: Record<string, string> }> = {}
   for (const lng of languages) {
@@ -119,10 +110,11 @@ export function createAppI18n(
     interpolation: {
       escapeValue: false,
     },
-    detection:
-      cookieName === undefined
-        ? { order: ["localStorage", "navigator", "htmlTag"], caches: ["localStorage"] }
-        : { order: ["localStorage", "cookie", "navigator", "htmlTag"], caches: ["localStorage"], lookupCookie: cookieName },
+    detection: {
+      order: ["querystring", "localStorage", "navigator", "htmlTag"],
+      lookupQuerystring: LOCALE_QUERY_PARAM,
+      caches: ["localStorage"],
+    },
     debug: opts?.debug ?? false,
   })
 
@@ -132,7 +124,6 @@ export function createAppI18n(
     setUiLanguage(language)
     const root = typeof document === "undefined" ? undefined : document.documentElement
     if (root && language && language !== "cimode") root.lang = language
-    if (cookieName !== undefined && language) writeLocaleCookie(cookieName, language)
   }
   follow()
   instance.on("languageChanged", follow)

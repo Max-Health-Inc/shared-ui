@@ -1,5 +1,27 @@
-import { describe, expect, it } from "bun:test"
-import { bundleResources, conceptLabel, conceptName, coverageClass, coverageClassName, extensionOf, extensionsOf, formatHumanName, formatHumanNames, humanNameText, matchedResources, medicalRecordNumber, memberId, observationValue, payerName } from "./fhir-helpers"
+import { afterEach, describe, expect, it } from "bun:test"
+import {
+  bundleResources,
+  conceptLabel,
+  conceptName,
+  coverageClass,
+  coverageClassName,
+  extensionOf,
+  extensionsOf,
+  formatHumanName,
+  formatHumanNames,
+  formatMoney,
+  formatPeriod,
+  formatQuantity,
+  formatRange,
+  formatRatio,
+  humanNameText,
+  matchedResources,
+  medicalRecordNumber,
+  memberId,
+  observationValue,
+  payerName,
+} from "./fhir-helpers"
+import { setUiLanguage } from "./ui-language"
 
 describe("humanNameText", () => {
   it("is undefined for no name or a name with nothing usable", () => {
@@ -310,5 +332,47 @@ describe("payerName", () => {
     const contained = [{ id: "p", name: [{ family: "Doe" }] }, { id: "org", name: "Acme" }]
     expect(payerName({ payor: [{ reference: "#p", identifier: { value: "X" } }], contained })).toBe("X")
     expect(payerName({ payor: [{ reference: "#org" }], contained })).toBe("Acme")
+  })
+})
+
+describe("FHIR value formatters", () => {
+  afterEach(() => setUiLanguage(undefined))
+
+  it("writes a Quantity with its comparator and a readable unit", () => {
+    expect(formatQuantity({ value: 120, unit: "mm[Hg]" })).toBe("120 mmHg")
+    expect(formatQuantity({ value: 5, comparator: "<", code: "mg" })).toBe("<5 mg")
+    expect(formatQuantity({ unit: "mg" })).toBeUndefined()
+    expect(formatQuantity(undefined)).toBeUndefined()
+  })
+
+  it("writes a Range, open at either end", () => {
+    expect(formatRange({ low: { value: 3, unit: "mg" }, high: { value: 7, unit: "mg" } })).toBe("3 mg – 7 mg")
+    expect(formatRange({ low: { value: 3, unit: "mg" } })).toBe("≥ 3 mg")
+    expect(formatRange({ high: { value: 7, unit: "mg" } })).toBe("≤ 7 mg")
+    expect(formatRange({})).toBeUndefined()
+  })
+
+  it("writes a Ratio only when both sides are known", () => {
+    expect(formatRatio({ numerator: { value: 1 }, denominator: { value: 128 } })).toBe("1:128")
+    expect(formatRatio({ numerator: { value: 500, unit: "mg" }, denominator: { value: 1, unit: "tablet" } })).toBe("500 mg:1 tablet")
+    expect(formatRatio({ numerator: { value: 1 } })).toBeUndefined()
+  })
+
+  it("writes Money in the display language, keeping an unknown currency readable", () => {
+    expect(formatMoney({ value: 1234.5, currency: "USD" })).toBe("$1,234.50")
+    expect(formatMoney({ value: 12 })).toBe("$12.00")
+    setUiLanguage("de")
+    expect(formatMoney({ value: 1234.5, currency: "EUR" })?.replace(/\u00a0/g, " ")).toBe("1.234,50 €")
+    expect(formatMoney({ value: 3, currency: "not-a-code" }, "en")).toBe("3.00 not-a-code")
+    expect(formatMoney({ currency: "USD" })).toBeUndefined()
+  })
+
+  it("writes a Period as a date range, open at either end", () => {
+    expect(formatPeriod({ start: "2024-01-01", end: "2024-06-30" })).toBe("Jan 1, 2024 – Jun 30, 2024")
+    expect(formatPeriod({ start: "2024-01-01" })).toBe("Jan 1, 2024 –")
+    expect(formatPeriod({ end: "2024-06" }, { month: "long" })).toBe("– June 2024")
+    expect(formatPeriod({ start: "2024-01-01", end: "2024-01-01" })).toBe("Jan 1, 2024")
+    expect(formatPeriod({})).toBeUndefined()
+    expect(formatPeriod(undefined)).toBeUndefined()
   })
 })

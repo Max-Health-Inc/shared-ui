@@ -10,7 +10,7 @@ import { afterEach, describe, it, expect } from "bun:test"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { plural, getSupportedLanguages, LOCALE_NAMES, createAppI18n, isTranslationMetaKey, useTFn } from "./i18n"
-import { setUiLanguage } from "./ui-text"
+import { setUiLanguage } from "./ui-language"
 
 afterEach(() => {
   setUiLanguage(undefined)
