@@ -40,6 +40,11 @@ export function appBaseUrl(): string {
   return `${browserOrigin()}${basePath}`
 }
 
+/** The app's base path, always ending in a slash: {@link appBaseUrl} without the origin. */
+export function appBasePath(): string {
+  return basePath
+}
+
 /** Record the app's base path. Exported for apps that build their config by hand. */
 export function setAppBasePath(base: string | undefined): void {
   if (!base) basePath = "/"

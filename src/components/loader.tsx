@@ -49,7 +49,7 @@ function AppSplash({ icon: Icon, label, visible = true }: AppSplashProps) {
 
 interface AppSplashGateProps extends Omit<AppSplashProps, "visible"> {
   children: React.ReactNode
-  /** The root holds prerendered markup to hydrate: the splash stays down until a view holds it, so the page never hides. */
+  /** The root holds prerendered markup to hydrate: holds the served page makes keep the splash down; later ones put it up. */
   prerendered?: boolean
 }
 
@@ -59,6 +59,7 @@ interface AppSplashGateProps extends Omit<AppSplashProps, "visible"> {
  */
 function AppSplashGate({ children, prerendered = false, ...splash }: AppSplashGateProps) {
   const holds = React.useRef(new Set<symbol>())
+  const hydrating = React.useRef(prerendered)
   const [covered, setCovered] = React.useState(!prerendered)
   const [done, setDone] = React.useState(false)
   const settle = React.useCallback(() => {
@@ -66,16 +67,21 @@ function AppSplashGate({ children, prerendered = false, ...splash }: AppSplashGa
       if (holds.current.size === 0) setDone(true)
     })
   }, [])
-  const hold = React.useCallback<SplashHoldFn>((quiet) => {
+  const hold = React.useCallback<SplashHoldFn>(() => {
     const id = Symbol("splash-hold")
     holds.current.add(id)
-    if (!quiet) setCovered(true)
+    if (!hydrating.current) setCovered(true)
     return () => {
       holds.current.delete(id)
       settle()
     }
   }, [settle])
-  React.useLayoutEffect(settle, [settle])
+  React.useLayoutEffect(() => {
+    queueMicrotask(() => {
+      hydrating.current = false
+    })
+    settle()
+  }, [settle])
   return (
     <SplashHoldContext.Provider value={done ? null : hold}>
       {children}

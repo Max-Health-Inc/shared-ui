@@ -5,7 +5,7 @@ import { HeaderLabel } from "./header-label"
 import { HEADER_TRUNCATE_ATTR, HeaderCompactContext, useHeaderOverflow } from "../lib/header-compact"
 import { PwaInstallButton } from "./pwa-install-button"
 import { TestEnvironmentBanner } from "./test-environment-banner"
-import { appBaseUrl } from "../lib/smart-app-config"
+import { useAppBaseUrl } from "../hooks/use-app-base-url"
 import { useBranding } from "../hooks/use-branding"
 import { useUiText } from "../lib/ui-text"
 import type { TFn } from "../lib/interpolate"
@@ -69,7 +69,8 @@ export function AppHeader({
 }: AppHeaderProps) {
   const brand = useBranding()
   const t = useUiText(appT)
-  const home = homeUrl === false ? null : homeUrl ?? appBaseUrl()
+  const base = useAppBaseUrl()
+  const home = homeUrl === false ? null : homeUrl ?? base
   const rowRef = useRef<HTMLDivElement>(null)
   const compact = useHeaderOverflow(rowRef)
   const accountLabel = userName ?? t("Account")

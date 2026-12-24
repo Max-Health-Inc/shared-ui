@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "bun:test"
 import { Window } from "happy-dom"
-import { act, createElement, Fragment, type ReactNode } from "react"
+import { act, createElement, Fragment, StrictMode, type ReactNode } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { installDomGlobals } from "../testing/dom-globals"
 import { useSplashHold } from "../hooks/use-splash-hold"
@@ -21,8 +21,8 @@ const Icon = () => createElement("svg")
 let root: Root | undefined
 let container: HTMLElement
 
-function Loading({ pending, quiet = false }: { pending: boolean; quiet?: boolean }) {
-  useSplashHold(pending, { quiet })
+function Loading({ pending }: { pending: boolean }) {
+  useSplashHold(pending)
   return null
 }
 
@@ -85,22 +85,27 @@ describe("AppSplashGate", () => {
   })
 
   describe("over a prerendered page", () => {
-    it("draws no splash while a quiet hold waits, so the page stays on screen", async () => {
-      await render(createElement(Loading, { pending: true, quiet: true }), true)
+    it("draws no splash for what the served page itself still loads, so the page stays on screen", async () => {
+      await render(createElement(Loading, { pending: true }), true)
+      expect(splashDrawn()).toBe(false)
+    })
+
+    it("stays down under StrictMode, which runs the page's effects twice", async () => {
+      await render(createElement(StrictMode, null, createElement(Loading, { pending: true })), true)
       expect(splashDrawn()).toBe(false)
     })
 
     it("puts the splash up when the app turns out to need loading, and lifts it once that is done", async () => {
-      await render(createElement(Loading, { key: "session", pending: true, quiet: true }), true)
+      await render(createElement(Loading, { key: "session", pending: true }), true)
       await render(createElement(Loading, { key: "app", pending: true }), true)
       expect(splashUp()).toBe(true)
       await render(createElement(Loading, { key: "app", pending: false }), true)
       expect(splashUp()).toBe(false)
     })
 
-    it("lifts for good once the quiet hold is released, so later loading never covers the page", async () => {
-      await render(createElement(Loading, { key: "session", pending: true, quiet: true }), true)
-      await render(createElement(Loading, { key: "session", pending: false, quiet: true }), true)
+    it("lifts for good once the served page has loaded, so later loading never covers it", async () => {
+      await render(createElement(Loading, { key: "session", pending: true }), true)
+      await render(createElement(Loading, { key: "session", pending: false }), true)
       await render(createElement(Loading, { key: "later", pending: true }), true)
       expect(splashDrawn()).toBe(false)
     })

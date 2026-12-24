@@ -15,6 +15,7 @@ import {
   type ThemeScriptOptions,
 } from "../lib/theme"
 import { readBrowserStorage } from "../lib/browser-storage"
+import { noSubscription } from "../lib/utils"
 
 const THEME_IDS: readonly Theme[] = THEMES.map((entry) => entry.id)
 
@@ -67,10 +68,6 @@ let pageHour: number | undefined
 function hourAtLoad(): number {
   pageHour ??= new Date().getHours()
   return pageHour
-}
-
-function noSubscription(): () => void {
-  return () => undefined
 }
 
 const serverChoice = () => null
