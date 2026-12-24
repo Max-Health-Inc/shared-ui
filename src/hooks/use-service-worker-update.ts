@@ -127,7 +127,12 @@ export function useServiceWorkerUpdate(
       })
     }
 
+    let controlled = Boolean(navigator.serviceWorker.controller)
     const onControllerChange = () => {
+      if (!controlled) {
+        controlled = true
+        return
+      }
       if (activatingSilentlyRef.current) {
         activatingSilentlyRef.current = false
         return
