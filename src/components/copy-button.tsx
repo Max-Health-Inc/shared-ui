@@ -5,6 +5,7 @@ import { type VariantProps } from "class-variance-authority"
 import { Check, Copy } from "lucide-react"
 import { useCopyToClipboard } from "../hooks/use-copy-to-clipboard"
 import { useUiText } from "../lib/ui-text"
+import { cn } from "../lib/utils"
 import type { TFn } from "../lib/interpolate"
 import { Button, type buttonVariants } from "./button"
 
@@ -33,6 +34,7 @@ export function CopyButton({
   variant = "ghost",
   size = "sm",
   t: appT,
+  className,
   ...props
 }: CopyButtonProps) {
   const t = useUiText(appT)
@@ -46,6 +48,7 @@ export function CopyButton({
       size={size}
       aria-label={iconOnly ? text : undefined}
       title={iconOnly ? text : undefined}
+      className={cn("pointer-coarse:min-h-11 pointer-coarse:min-w-11", className)}
       onClick={() => {
         void copy(value).then((ok) => { (ok ? onCopied : onCopyFailed)?.() })
       }}

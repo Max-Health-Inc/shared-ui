@@ -15,6 +15,12 @@ describe("CopyButton", () => {
     expect(html).not.toContain("<span>")
   })
 
+  it("keeps the caller's classes beside its coarse-pointer target size", () => {
+    const html = renderToStaticMarkup(createElement(CopyButton, { value: "x", className: "shrink-0" }))
+    expect(html).toContain("pointer-coarse:min-h-11")
+    expect(html).toContain("shrink-0")
+  })
+
   it("never submits a form it sits in", () => {
     expect(renderToStaticMarkup(createElement(CopyButton, { value: "x" }))).toContain('type="button"')
   })
