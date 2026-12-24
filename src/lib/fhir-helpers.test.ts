@@ -305,4 +305,10 @@ describe("payerName", () => {
     expect(payerName({ payor: [{ identifier: { value: "PAYER-9" } }] })).toBe("PAYER-9")
     expect(payerName({ payor: [{ reference: "Organization/1" }] })).toBeUndefined()
   })
+
+  it("accepts any contained resource and names only one with a text name", () => {
+    const contained = [{ id: "p", name: [{ family: "Doe" }] }, { id: "org", name: "Acme" }]
+    expect(payerName({ payor: [{ reference: "#p", identifier: { value: "X" } }], contained })).toBe("X")
+    expect(payerName({ payor: [{ reference: "#org" }], contained })).toBe("Acme")
+  })
 })

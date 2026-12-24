@@ -203,7 +203,7 @@ export interface FhirCoverageClass {
 export interface FhirCoverageParts {
   class?: readonly FhirCoverageClass[]
   payor?: readonly { reference?: string; display?: string; identifier?: { value?: string } }[]
-  contained?: readonly { id?: string; name?: string }[]
+  contained?: readonly { id?: string; name?: unknown }[]
 }
 
 /** The Coverage class of this coverage-class code (`group`, `plan`, `rxbin`, ...); a coding without a system counts. */
