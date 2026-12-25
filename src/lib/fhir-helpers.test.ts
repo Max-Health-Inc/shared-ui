@@ -341,6 +341,8 @@ describe("FHIR value formatters", () => {
   it("writes a Quantity with its comparator and a readable unit", () => {
     expect(formatQuantity({ value: 120, unit: "mm[Hg]" })).toBe("120 mmHg")
     expect(formatQuantity({ value: 5, comparator: "<", code: "mg" })).toBe("<5 mg")
+    expect(formatQuantity({ value: 0.47, code: "1" })).toBe("0.47")
+    expect(formatQuantity({ value: 2, comparator: "<", unit: "1" })).toBe("<2")
     expect(formatQuantity({ unit: "mg" })).toBeUndefined()
     expect(formatQuantity(undefined)).toBeUndefined()
   })

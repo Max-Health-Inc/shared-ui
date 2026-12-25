@@ -105,6 +105,7 @@ const READABLE_UNITS: Readonly<Record<string, string>> = {
   "[oz_av]": "oz",
   "[in_i]": "in",
   "kg/m2": "kg/m²",
+  "1": "",
 }
 
 function quantityParts(quantity: unknown): { value: string; unit: string } | undefined {
