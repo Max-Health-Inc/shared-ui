@@ -307,7 +307,16 @@ describe("coverage classes", () => {
   it("finds a class by its coverage-class code, with or without a system", () => {
     expect(coverageClass(coverage, "plan")?.value).toBe("P-1")
     expect(coverageClass(coverage, "group")?.value).toBe("G-42")
-    expect(coverageClass(coverage, "rxbin")).toBeUndefined()
+    expect(coverageClass(coverage, "rxpcn")).toBeUndefined()
+  })
+
+  it("falls back to a class coded in another system", () => {
+    expect(coverageClass(coverage, "rxbin")?.value).toBe("610014")
+  })
+
+  it("prefers the standard coding over an earlier class in another system", () => {
+    const payerPlan = { type: { coding: [{ system: "https://example.org/other", code: "plan" }] }, value: "X-9", name: "Payer plan" }
+    expect(coverageClassName({ class: [payerPlan, ...coverage.class] }, "plan")).toBe("Gold PPO")
   })
 
   it("names a class by its name, else its value", () => {

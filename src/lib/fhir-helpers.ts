@@ -276,11 +276,11 @@ export interface FhirCoverageParts {
   contained?: readonly { id?: string; name?: unknown }[]
 }
 
-/** The Coverage class of this coverage-class code (`group`, `plan`, `rxbin`, ...); a coding without a system counts. */
+/** The Coverage class of this code (`group`, `plan`, `rxbin`, ...), preferring the coverage-class system or none over another. */
 export function coverageClass(coverage: FhirCoverageParts, code: string): FhirCoverageClass | undefined {
-  return coverage.class?.find((entry) =>
-    entry.type?.coding?.some((coding) => coding.code === code && (coding.system === undefined || coding.system === COVERAGE_CLASS_SYSTEM)),
-  )
+  const codedIn = (accepts: (system: string | undefined) => boolean) =>
+    coverage.class?.find((entry) => entry.type?.coding?.some((coding) => coding.code === code && accepts(coding.system)))
+  return codedIn((system) => system === undefined || system === COVERAGE_CLASS_SYSTEM) ?? codedIn(() => true)
 }
 
 /** That class's name, else its value. */
