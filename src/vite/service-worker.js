@@ -1,8 +1,5 @@
 /**
- * Canonical MaxHealth service worker — single source for every PWA (dicom-viewer,
- * consent-app, dtr-app, patient-portal, AIHR, ...). Previously each app shipped its
- * own byte-drifting copy of `public/sw.js` plus a local stamping plugin; this module
- * replaces all of them.
+ * One service worker for every PWA, so no app keeps its own copy of `public/sw.js`.
  *
  * Pairs with the page-side `useServiceWorkerUpdate` hook + `ServiceWorkerUpdatePrompt`
  * (the "wait + prompt-to-reload" pattern).
@@ -15,7 +12,7 @@
  * ```ts
  * import { serviceWorkerPlugin } from "@max-health-inc/shared-ui/vite"
  * export default defineConfig({
- *   plugins: [react(), tailwindcss(), serviceWorkerPlugin({ cacheName: "dicom-viewer" })],
+ *   plugins: [react(), tailwindcss(), serviceWorkerPlugin({ cacheName: "my-app" })],
  * })
  * ```
  * The app must NOT keep a `public/sw.js` — the plugin emits `dist/sw.js`.

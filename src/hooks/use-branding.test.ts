@@ -10,36 +10,36 @@ function makeBundle(org: Record<string, unknown> = {}) {
 }
 
 describe("parseBrandBundle", () => {
-  it("returns fallback for null input", () => {
+  it("returns no brand for null input", () => {
     const result = parseBrandBundle(null)
-    expect(result).toEqual({ name: "Proxy Smart", logoUrl: null, website: null })
+    expect(result).toEqual({ name: null, logoUrl: null, website: null })
   })
 
-  it("returns fallback for undefined input", () => {
+  it("returns no brand for undefined input", () => {
     const result = parseBrandBundle(undefined)
-    expect(result).toEqual({ name: "Proxy Smart", logoUrl: null, website: null })
+    expect(result).toEqual({ name: null, logoUrl: null, website: null })
   })
 
-  it("returns fallback for non-object input", () => {
+  it("returns no brand for non-object input", () => {
     const result = parseBrandBundle("not a bundle")
-    expect(result).toEqual({ name: "Proxy Smart", logoUrl: null, website: null })
+    expect(result).toEqual({ name: null, logoUrl: null, website: null })
   })
 
-  it("returns fallback for empty bundle", () => {
+  it("returns no brand for empty bundle", () => {
     const result = parseBrandBundle({})
-    expect(result).toEqual({ name: "Proxy Smart", logoUrl: null, website: null })
+    expect(result).toEqual({ name: null, logoUrl: null, website: null })
   })
 
-  it("returns fallback when entries is not an array", () => {
+  it("returns no brand when entries is not an array", () => {
     const result = parseBrandBundle({ entry: "invalid" })
-    expect(result).toEqual({ name: "Proxy Smart", logoUrl: null, website: null })
+    expect(result).toEqual({ name: null, logoUrl: null, website: null })
   })
 
-  it("returns fallback when no Organization resource exists", () => {
+  it("returns no brand when no Organization resource exists", () => {
     const result = parseBrandBundle({
       entry: [{ resource: { resourceType: "Patient", name: "Test" } }],
     })
-    expect(result).toEqual({ name: "Proxy Smart", logoUrl: null, website: null })
+    expect(result).toEqual({ name: null, logoUrl: null, website: null })
   })
 
   it("extracts organization name", () => {
@@ -49,12 +49,12 @@ describe("parseBrandBundle", () => {
 
   it("falls back to default name when org has no name", () => {
     const result = parseBrandBundle(makeBundle({}))
-    expect(result.name).toBe("Proxy Smart")
+    expect(result.name).toBeNull()
   })
 
   it("falls back to default name when org name is empty string", () => {
     const result = parseBrandBundle(makeBundle({ name: "" }))
-    expect(result.name).toBe("Proxy Smart")
+    expect(result.name).toBeNull()
   })
 
   it("extracts logo URL from brand extension", () => {
@@ -195,12 +195,12 @@ describe("parseBrandBundle", () => {
     expect(result.logoUrl).toBeNull()
   })
 
-  it("returns fallback for numeric input", () => {
-    expect(parseBrandBundle(42)).toEqual({ name: "Proxy Smart", logoUrl: null, website: null })
+  it("returns no brand for numeric input", () => {
+    expect(parseBrandBundle(42)).toEqual({ name: null, logoUrl: null, website: null })
   })
 
-  it("returns fallback for array input (not a FHIR object)", () => {
-    expect(parseBrandBundle([1, 2, 3])).toEqual({ name: "Proxy Smart", logoUrl: null, website: null })
+  it("returns no brand for array input (not a FHIR object)", () => {
+    expect(parseBrandBundle([1, 2, 3])).toEqual({ name: null, logoUrl: null, website: null })
   })
 })
 

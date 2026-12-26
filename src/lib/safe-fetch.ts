@@ -28,7 +28,7 @@ class ApiErrorImpl extends Error implements ApiError {
  * Validates responses, extracts error messages, and reports auth errors
  * through the shared auth-error bus.
  *
- * Use this for apps that authenticate via session cookies (AIHR, admin-ui)
+ * Use this for apps that authenticate via session cookies
  * rather than SMART bearer tokens (use `createAuthFetch` for those).
  *
  * `parse` turns the JSON body into the caller's type, so the response is checked rather than

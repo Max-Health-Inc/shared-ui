@@ -76,7 +76,7 @@ export function AppHeader({
   const accountLabel = userName ?? t("Account")
 
   const mark = brand?.logoUrl ? (
-    <img src={brand.logoUrl} alt={brand.name} className="h-5 sm:h-6 w-auto shrink-0" />
+    <img src={brand.logoUrl} alt={brand.name ?? ""} className="h-5 sm:h-6 w-auto shrink-0" />
   ) : (
     <Icon className="size-5 text-main shrink-0" />
   )

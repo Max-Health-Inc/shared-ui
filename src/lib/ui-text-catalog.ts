@@ -4,7 +4,7 @@
  * Same shape as an app's `translations.json` (English source string as the key,
  * one positional array per language) so the two are read the same way — but this
  * file ships WITH the components, because "Sign Out" is text belonging to the
- * header, not to each of the five apps that mount one. An app overrides any of it
+ * header, not to each app that mounts one. An app overrides any of it
  * through the `t` prop; see `ui-text.ts` for how the two combine.
  *
  * Keep every array the same length and order as {@link UI_TEXT_LANGUAGES}.
