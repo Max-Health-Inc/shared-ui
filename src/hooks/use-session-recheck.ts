@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useTabReturn } from "./use-tab-return"
 
 const SESSION_RECHECK_MS = 60_000
 
@@ -14,26 +14,11 @@ export interface RecheckableAuth {
  * while this tab's access token lives on; a refused refresh clears the token and calls `onEnded`.
  */
 export function useSessionRecheck(auth: RecheckableAuth, { active, onEnded }: { active: boolean; onEnded: () => void }): void {
-  const onEndedRef = useRef(onEnded)
-  useEffect(() => { onEndedRef.current = onEnded }, [onEnded])
-
-  useEffect(() => {
-    if (!active || typeof window === "undefined") return
-    let checkedAt = 0
-    const recheck = () => {
-      if (document.visibilityState !== "visible" || Date.now() - checkedAt < SESSION_RECHECK_MS) return
-      checkedAt = Date.now()
-      void auth.refreshAccessToken().then((refreshed) => {
-        if (refreshed) return
-        auth.clearToken()
-        onEndedRef.current()
-      }, () => undefined)
-    }
-    document.addEventListener("visibilitychange", recheck)
-    window.addEventListener("focus", recheck)
-    return () => {
-      document.removeEventListener("visibilitychange", recheck)
-      window.removeEventListener("focus", recheck)
-    }
-  }, [active, auth])
+  useTabReturn(() => {
+    void auth.refreshAccessToken().then((refreshed) => {
+      if (refreshed) return
+      auth.clearToken()
+      onEnded()
+    }, () => undefined)
+  }, { active, everyMs: SESSION_RECHECK_MS })
 }

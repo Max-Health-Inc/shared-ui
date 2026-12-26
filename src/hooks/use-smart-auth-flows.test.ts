@@ -140,6 +140,42 @@ describe("silent sign-in", () => {
     expect(auth.authorizeCalls).toEqual([{ prompt: "none" }])
   })
 
+  describe("coming back to a signed-out tab", () => {
+    const comeBack = () => act(async () => {
+      window.dispatchEvent(new Event("focus"))
+      await Promise.resolve()
+    })
+
+    it("signs in silently once the user has signed in elsewhere", async () => {
+      let signedInElsewhere = false
+      await render({ smartAuth: fakeSmartAuth(auth), silentSignIn: true, sessionProbe: async () => signedInElsewhere })
+      expect(auth.authorizeCalls).toHaveLength(0)
+      signedInElsewhere = true
+      await comeBack()
+      expect(auth.authorizeCalls).toEqual([{ prompt: "none" }])
+    })
+
+    it("does not retry an attempt that was already spent, by a refusal or a sign-out", async () => {
+      win.sessionStorage.setItem("__smart_silent_attempted__", "1")
+      await render({ smartAuth: fakeSmartAuth(auth), silentSignIn: true, sessionProbe: async () => true })
+      await comeBack()
+      expect(auth.authorizeCalls).toHaveLength(0)
+    })
+
+    it("stays on the page when the probe cannot answer", async () => {
+      let answers = true
+      await render({
+        smartAuth: fakeSmartAuth(auth),
+        silentSignIn: true,
+        sessionProbe: () => (answers ? Promise.resolve(false) : Promise.reject(new Error("offline"))),
+      })
+      answers = false
+      await comeBack()
+      expect(auth.authorizeCalls).toHaveLength(0)
+      expect(latest?.state).toBe("unauthenticated")
+    })
+  })
+
   it("leaves apps that did not opt in on their sign-in page", async () => {
     await render({ smartAuth: fakeSmartAuth(auth) })
     expect(auth.authorizeCalls).toHaveLength(0)

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test"
-import { probeSession, silentSignIn } from "./silent-sign-in"
+import { claimWhenSignedIn, probeSession, silentSignIn } from "./silent-sign-in"
 
 const store = new Map<string, string>()
 const original = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage")
@@ -40,6 +40,21 @@ describe("silentSignIn", () => {
   it("never attempts without session storage", () => {
     Reflect.deleteProperty(globalThis, "sessionStorage")
     expect(silentSignIn("k").claim()).toBe(false)
+  })
+})
+
+describe("claimWhenSignedIn", () => {
+  it("keeps the attempt for later while there is no session", async () => {
+    const silent = silentSignIn("k")
+    expect(await claimWhenSignedIn(silent, async () => false)).toBe(false)
+    expect(silent.attempted()).toBe(false)
+    expect(await claimWhenSignedIn(silent, async () => true)).toBe(true)
+    expect(await claimWhenSignedIn(silent, async () => true)).toBe(false)
+  })
+
+  it("lets the attempt find out without a probe or an answer", async () => {
+    expect(await claimWhenSignedIn(silentSignIn("a"), undefined)).toBe(true)
+    expect(await claimWhenSignedIn(silentSignIn("b"), () => Promise.reject(new Error("offline")))).toBe(true)
   })
 })
 
