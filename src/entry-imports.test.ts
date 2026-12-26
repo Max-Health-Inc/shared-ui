@@ -74,10 +74,6 @@ describe("package entry points", () => {
     expect(entries.map(({ name }) => name)).toContain("./charts")
   })
 
-  it("keeps ./billing free of every package, so a server can word the same terms", () => {
-    expect([...(entries.find(({ name }) => name === "./billing")?.reached ?? ["missing"])]).toEqual([])
-  })
-
   it.each(entries)("$name reaches a consumer-installed package only where the package says it may", ({ name, reached }) => {
     for (const [pkg, allowed] of Object.entries(CONSUMER_INSTALLED)) {
       expect(reached.has(pkg)).toBe(allowed.includes(name))

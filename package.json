@@ -1,6 +1,6 @@
 {
   "name": "@max-health-inc/shared-ui",
-  "version": "0.98.2",
+  "version": "0.99.0",
   "type": "module",
   "license": "MIT",
   "description": "Shared React UI components, hooks, and utilities for SMART on FHIR healthcare apps",
@@ -42,10 +42,6 @@
     "./charts": {
       "types": "./dist/charts/index.d.ts",
       "import": "./dist/charts/index.js"
-    },
-    "./billing": {
-      "types": "./dist/billing/index.d.ts",
-      "import": "./dist/billing/index.js"
     },
     "./src/*": "./src/*"
   },
