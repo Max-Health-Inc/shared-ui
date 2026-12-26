@@ -124,7 +124,7 @@ export interface UseSmartAuthOptions {
   smartAuth: SmartAuthLike
   /** Called after successful authentication (callback, refresh, or existing valid token). */
   onAuthenticated?: () => void
-  /** Override the default authorize() for login. E.g., dtr-app uses startStandaloneLaunch(). */
+  /** Override the default authorize() for login, e.g. with startStandaloneLaunch(). */
   startAuth?: (options?: AuthorizeOptions) => Promise<void>
   /** Handle EHR launch params (launch + iss). Defaults to true. */
   ehrLaunch?: boolean

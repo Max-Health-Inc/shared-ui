@@ -38,8 +38,6 @@ export default defineConfig({
        *   Error: Calling `require` for "react" in an environment that doesn't expose
        *   the `require` function
        *
-       * — which is how 0.22.0 broke four of AIHR's component test files. Raw source
-       * never had the problem because nothing was ever bundled.
        *
        * A library declares its dependencies and lets the consumer install them; the only
        * thing it should bundle is its own modules. Anything not starting with `.` or `/`

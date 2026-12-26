@@ -16,9 +16,9 @@ function transform(plugin: ReturnType<typeof appSplashPlugin>) {
 
 describe("appSplashPlugin", () => {
   it("draws the app's icon component as a labelled status, before anything else in <body>", () => {
-    const tags = transform(appSplashPlugin({ icon: Glyph, label: "Loading AIHR" }))
+    const tags = transform(appSplashPlugin({ icon: Glyph, label: "Loading the app" }))
     const splash = tags.find((tag: { attrs?: Record<string, string> }) => tag.attrs?.id === "app-splash")
-    expect(splash).toMatchObject({ tag: "div", injectTo: "body-prepend", attrs: { role: "status", "aria-label": "Loading AIHR" } })
+    expect(splash).toMatchObject({ tag: "div", injectTo: "body-prepend", attrs: { role: "status", "aria-label": "Loading the app" } })
     expect(splash.children).toContain("data-glyph")
     expect(splash.children).toContain('aria-hidden="true"')
   })

@@ -11,8 +11,7 @@ describe("resolveTheme", () => {
     expect(resolveTheme("system", false)).toBe("light")
   })
 
-  // The point of an explicit choice: it must win over the OS in BOTH directions. Writing
-  // only `.dark` is what left light mode following the OS in AIHR's lib/theme.ts.
+  // An explicit choice wins over the OS in both directions.
   it("ignores the OS for an explicit choice", () => {
     expect(resolveTheme("light", true)).toBe("light")
     expect(resolveTheme("dark", false)).toBe("dark")

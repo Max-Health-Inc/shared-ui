@@ -44,7 +44,8 @@ export interface BrandSelection {
 }
 
 export interface BrandInfo {
-  name: string
+  /** null when the server names no brand, or it could not be read. */
+  name: string | null
   logoUrl: string | null
   website: string | null
 }
@@ -53,7 +54,7 @@ function isBundleEntry(value: unknown): value is BundleEntry {
   return typeof value === 'object' && value !== null && 'resource' in value && typeof value.resource === 'object' && value.resource !== null
 }
 
-const FALLBACK_BRAND: BrandInfo = { name: 'Proxy Smart', logoUrl: null, website: null }
+const NO_BRAND: BrandInfo = { name: null, logoUrl: null, website: null }
 
 const trimSlashes = (url: string): string => url.replace(/\/+$/, '')
 
@@ -83,17 +84,16 @@ function selectBrand(resources: BundleResource[], { endpointAddress, identifier 
 
 /** Extract brand name and logo from a User-Access Brand Bundle, for the brand `selection` names (else the first). */
 export function parseBrandBundle(bundle: unknown, selection: BrandSelection = {}): BrandInfo {
-  const fallback = FALLBACK_BRAND
-  if (typeof bundle !== 'object' || bundle === null) return fallback
+  if (typeof bundle !== 'object' || bundle === null) return NO_BRAND
   const entries: unknown = 'entry' in bundle ? bundle.entry : undefined
-  if (!Array.isArray(entries)) return fallback
+  if (!Array.isArray(entries)) return NO_BRAND
 
   const list: readonly unknown[] = entries
   const resources = list.filter(isBundleEntry).flatMap(e => (e.resource ? [e.resource] : []))
   const org = selectBrand(resources, selection)
-  if (!org) return fallback
+  if (!org) return NO_BRAND
 
-  const name = org.name != null && org.name !== "" ? org.name : fallback.name
+  const name = org.name != null && org.name !== "" ? org.name : null
 
   let logoUrl: string | null = null
   let website: string | null = null
@@ -180,7 +180,7 @@ function fetchBrand(): Promise<BrandInfo> {
       return cachedBrand
     })
     .catch(() => {
-      cachedBrand = FALLBACK_BRAND
+      cachedBrand = NO_BRAND
       return cachedBrand
     })
     .finally(() => { fetchPromise = null })

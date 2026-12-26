@@ -45,7 +45,7 @@ const DEFAULT_DESCRIPTION = "Choose the 3D background effect for the application
  * offer scene switching:
  *
  * ```tsx
- * <ScenePicker storageKey="aihr-scene" />
+ * <ScenePicker storageKey="my-app-scene" />
  * ```
  *
  * Renders the control and its labelling only — the surrounding card/section is the

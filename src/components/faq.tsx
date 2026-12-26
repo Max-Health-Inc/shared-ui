@@ -1,19 +1,6 @@
 "use client"
 
-/**
- * A question list where one answer is open at a time.
- *
- * Every signed-out surface in the org answers the same shape of question — do I need an
- * account, what happens to my data, can it diagnose/advise me — and each had grown its own
- * copy of this markup: maxhealth.tech's membership page and dashboard help tab, and the
- * DICOM viewer's sign-in landing, which had reimplemented it on native `<details>`. One
- * component, so they stay recognisably the same control and a fix to the disclosure
- * behaviour lands in all of them.
- *
- * Items carry an optional `visible` flag rather than being filtered by the caller: a
- * question that only applies to some readers is then declared beside its answer instead of
- * in a separate list that can fall out of step with it.
- */
+/** A question list where one answer is open at a time. */
 
 import * as React from "react"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./collapsible"

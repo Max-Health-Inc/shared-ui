@@ -60,7 +60,7 @@ export function SignInLanding({
         {notice}
         <div className="w-full text-center space-y-2">
           {brand?.logoUrl ? (
-            <img src={brand.logoUrl} alt={brand.name} className="h-16 mx-auto" />
+            <img src={brand.logoUrl} alt={brand.name ?? ""} className="h-16 mx-auto" />
           ) : (
             <Icon className="size-16 mx-auto text-muted-foreground/30" />
           )}

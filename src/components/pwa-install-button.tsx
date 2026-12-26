@@ -23,7 +23,7 @@ export interface PwaInstallButtonProps {
  *
  * Drop it anywhere in your layout:
  * ```tsx
- * <PwaInstallButton label="Install AIHR" />
+ * <PwaInstallButton label="Install the app" />
  * ```
  */
 export function PwaInstallButton({ label, className, pwa, t: appT }: PwaInstallButtonProps) {

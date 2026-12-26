@@ -20,7 +20,7 @@ export declare function stampServiceWorker(source: string, buildId: string): str
 
 export interface ServiceWorkerPluginOptions {
   /**
-   * Cache-name prefix, typically the app's name (e.g. `"dicom-viewer"`). The final
+   * Cache-name prefix, typically the app's name (e.g. `"my-app"`). The final
    * cache key is `` `${cacheName}-${buildId}` ``.
    */
   cacheName: string

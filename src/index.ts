@@ -93,15 +93,6 @@ export { useUiText, useUiLanguage, uiText } from "./lib/ui-text"
 export { identityT, interpolate, type TFn } from "./lib/interpolate"
 export { UI_TEXT, UI_TEXT_LANGUAGES } from "./lib/ui-text-catalog"
 
-/*
- * The FHIR verification model and the clinical record components moved to
- * `@max-health-inc/ui`. They encoded product-specific clinical decisions rather than reusable
- * UI, so they belong to the product that makes them.
- *
- * What stays here is what any SMART on FHIR app can use: the primitives, the app shell, the
- * translate contract, and the FHIR formatting helpers those components consume from this side.
- */
-
 // Auth utilities
 export { onAuthError, reportAuthError, createAuthFetch } from "./lib/auth-error"
 export { safeFetch, safeFetchResult, type SafeFetchOptions, type ApiError } from "./lib/safe-fetch"

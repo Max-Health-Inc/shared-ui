@@ -5,7 +5,7 @@ import { cn } from "../lib/utils"
 import { useUiText } from "../lib/ui-text"
 import type { TFn } from "../lib/interpolate"
 
-/** Common user profile data shared across admin UI and patient portal */
+/** The profile fields every account has. */
 export interface UserProfileData {
   firstName: string
   lastName: string
