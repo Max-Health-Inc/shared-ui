@@ -31,8 +31,6 @@ export { UserProfileFormFields, type UserProfileFormFieldsProps, type UserProfil
 export { SmartAppShell, usePatientId, type SmartAppShellProps } from "./components/smart-app-shell"
 export { SignInLanding, type SignInLandingProps } from "./components/sign-in-landing"
 export { PendingButton, type PendingButtonProps } from "./components/pending-button"
-export { PasscodePrompt, type PasscodePromptProps } from "./components/passcode-prompt"
-export { ShareLinkExpired, type ShareLinkExpiredProps } from "./components/share-link-expired"
 export { PwaInstallButton, type PwaInstallButtonProps } from "./components/pwa-install-button"
 export { ServiceWorkerUpdatePrompt, type ServiceWorkerUpdatePromptProps } from "./components/service-worker-update-banner"
 export { TestEnvironmentBanner, type TestEnvironmentBannerProps } from "./components/test-environment-banner"
@@ -47,7 +45,6 @@ export { clampToBounds, nudge, readPanelState, writePanelState, type PanelPositi
 export { browserStorage, readBrowserStorage } from "./lib/browser-storage"
 export { Faq, type FaqProps, type QandA } from "./components/faq"
 export { EmptyState, type EmptyStateProps } from "./components/empty-state"
-export { LegalDocument, type LegalDocumentProps, type LegalSection } from "./components/legal-document"
 export { MessageBanner, messageBannerVariants, type MessageBannerProps } from "./components/message-banner"
 export { CloseButton, type CloseButtonProps } from "./components/close-button"
 export { SectionHeader, type SectionHeaderProps } from "./components/section-header"
@@ -181,23 +178,6 @@ export { CodeBlock, type CodeBlockProps } from "./components/code-block"
 export { CopyButton, type CopyButtonProps } from "./components/copy-button"
 export { HeaderLabel } from "./components/header-label"
 export { useHeaderCompact } from "./lib/header-compact"
-export { formatPlanPrice, planCharge, PROMO_CODE_MAX_LENGTH, type BillingInterval, type PricingPlan } from "./components/billing/price"
-export { renewalTerms, renews, type RenewalOptions, type RenewalPromotion } from "./components/billing/renewal-terms"
-export { RenewalConsent, type RenewalConsentProps } from "./components/billing/renewal-consent"
-export { PromoCodeField, type PromoCodeFieldProps } from "./components/billing/promo-code-field"
-export { PlanCard, type PlanCardProps } from "./components/billing/plan-card"
-export { PricingGrid, type PricingGridProps } from "./components/billing/pricing-grid"
-export {
-  useBillingRedirect,
-  requestRedirect,
-  readBillingReturn,
-  withoutBillingReturn,
-  type BillingRedirect,
-  type BillingReturnFlag,
-  type BillingNotice,
-  type UseBillingRedirectOptions,
-  type FetchLike,
-} from "./components/billing/use-billing-redirect"
 export {
   usePwaInstall,
   type UsePwaInstallReturn,

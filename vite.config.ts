@@ -23,7 +23,6 @@ export default defineConfig({
         'i18n/index': resolve(__dirname, 'src/i18n/index.ts'),
         'lib/fhir-helpers': resolve(__dirname, 'src/lib/fhir-helpers.ts'),
         'charts/index': resolve(__dirname, 'src/charts/index.ts'),
-        'billing/index': resolve(__dirname, 'src/billing/index.ts'),
       },
       formats: ['es'],
     },
