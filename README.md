@@ -45,6 +45,7 @@ import "@max-health-inc/shared-ui/theme.css"
   on screen under a sign-in dialog and signs in again in a popup (`authorizeInPopup` from `@babelfhir-ts/smart-auth`
   0.8+), falling back to the redirect when the popup is blocked
   - `redirecting` is true from a sign-in click until the redirect fails or the page is restored from the back/forward cache
+- `useSilentSignInOnReturn` — for an app without `useSmartAuth`: signs a visitor in who signed in elsewhere, when they come back to the tab. Needs `VITE_SESSION_PROBE_URL`; use `claimWhenSignedIn` for the attempt on load
 - `usePendingAction` — pending state for an action that leaves the page; `SignInLanding`, `SmartAppShell` and `useSmartAuth` share it
 - `useBranding` — Dynamic brand theming from backend
 - `useModalLayer` / `ModalStackProvider` — Z-index stacking for modals
